@@ -51,7 +51,8 @@ def records(rows, today):
             continue
         payroll='Weekly pay' if re.search(r'\bpaid every week\b|\bweekly (?:pay|direct deposit)\b',description,re.I) and not re.search(r'\b(?:not eligible for weekly pay|weekly pay not available)\b',description,re.I) else ''
         if not payroll:continue
-        title=' '.join(plain(r['title'].get('rendered','')).split())[:300]
+        position=re.search(r'(?:^|\n)\s*Job Position:\s*([^\n]+)',lines,re.I)
+        title=' '.join((position[1] if position else plain(r['title'].get('rendered',''))).split())[:300]
         if not title:continue
         out.append({'title':title,'company':SOURCE,'location':exact[1].strip().title()+', IN','url':link,
                     'description':description[:10000], 'pay':pay, 'payroll':payroll, 'checked':str(today), 'state':'listed'})
