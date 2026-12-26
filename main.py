@@ -6,6 +6,7 @@ import os
 import re
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from threading import Lock
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -22,7 +23,9 @@ DIRECT = "https://raw.githubusercontent.com/maximperry101-svg/New-life-finder/re
 COOKIE = "__Host-newlife"
 ROUTES = {("POST","login"),("GET","workspace"),("GET","profile"),("PUT","profile"),
           ("POST","engine"),("POST","decision"),("POST","packet")}
-EMPLOYERS={"olympusproperty":"Olympus Property","comstock":"Comstock","wms":"Waypoint Management Services"}
+EMPLOYERS={"olympusproperty":"Olympus Property","comstock":"Comstock","wms":"Waypoint Management Services",
+           "ackermanngroup":"Ackermann Group","berkshiregroupllc":"Berkshire Group",
+           "weinsteinproperties":"Weinstein Properties","paragonpropertiesco":"Paragon Properties"}
 BOARDS = [s.strip() for s in os.getenv("GREENHOUSE_BOARDS",",".join(EMPLOYERS)).split(",") if re.fullmatch(r"[a-zA-Z0-9_-]+",s.strip())]
 EXTRAS = [s.strip() for s in os.getenv("SCOUT_FEEDS","").split(",") if safe_url(s.strip()) and "autonomous-company-" not in s]
 state = {"regional":None, "remote":[], "sources":[], "extras":{}, "errors":[], "extra_errors":[],
@@ -87,6 +90,7 @@ async def refresh():
 
 
 async def refresh_extras():
+    if state["engine"]=="paused":return
     failures=[]
     async def pull(label,url,ats):
         try:
@@ -152,13 +156,33 @@ def health():
             "company":state["via"]=="company","filler":age(state["filler_checked"])<3600}
 
 
+_cache_lock=Lock()
+_last_batch=None
+_last_ranking=None
+
+
+def ranked(streams):
+    # Feed refreshes replace entire lists. A different list or a new local
+    # calendar date invalidates the cache immediately. Never cache private data.
+    global _last_batch,_last_ranking
+    today=datetime.now(LOCAL).date()
+    with _cache_lock:
+        if (_last_batch and _last_batch[0]==today and len(_last_batch[1])==len(streams)
+            and all(k==old_key and rows is old_rows for (k,rows),(old_key,old_rows) in zip(streams,_last_batch[1]))):
+            return _last_ranking
+        _last_ranking=combine(streams,today)
+        _last_batch=(today,streams)
+        return _last_ranking
+
+
 @app.get("/api/opportunities")
 def opportunities():
-    s=dict(state)
+    s={**state,"extras":dict(state["extras"])}
     feed=s["regional"] or {}
     coverage=[NAMES[k] for k in dict.fromkeys(feed.get("regions",[])) if k in NAMES]
     streams=[("scout",feed.get("jobs",[])),*s["extras"].items(),("remote",s["remote"])]
-    jobs,rejected,duplicates=combine(streams)
+    rows,rejected,duplicates=ranked(streams)
+    jobs=[dict(j) for j in rows]
     stale=age(feed.get("as_of"))>5*3600
     errors=s["errors"]+s["extra_errors"]
     for src in s["sources"]:

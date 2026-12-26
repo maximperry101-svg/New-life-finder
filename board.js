@@ -75,7 +75,7 @@ async function load(){
     region.replaceChildren(new Option('All regions',''));
     for(const [k,v] of Object.entries(report.regions))region.add(new Option(k+' · '+v,k));
     region.value=old;
-    if(!report.updated)retry=setTimeout(load,6000);
+    if(!report.updated)retry=setTimeout(load,15000);
     render()
   }catch{
     $('alert').textContent='Could not refresh. Check your connection and tap Refresh.';
@@ -150,7 +150,7 @@ function card(j){
   a.append(box('line',el('span',label,'tag'+(bad?' warn':'')),Number.isFinite(j.score)?el('span',j.score+' / 100','score'):null),
     box('',el('h2',j.title),el('p',j.company+' · '+(j.location||'Location unknown'),'employer')));
   const facts=(value,sub)=>box('',value,el('small',sub));
-  a.append(box('facts',facts(j.pay||'Check pay','Posted pay'),facts(j.monthly_rent!=null?dollars(j.monthly_rent)+'/mo':j.remote?'Remote':j.housing_signal?'Check rent':'Unknown',j.remote?'Work location':'Staff rent estimate')));
+  a.append(box('facts',facts(j.pay||'Check pay','Posted pay'),facts(j.monthly_rent!=null?dollars(j.monthly_rent)+'/mo':j.remote?'Remote':j.housing_signal?'Check rent':'Unknown',j.remote?'Work location':j.group==='employer'?'Rent after discount':'Staff rent estimate')));
   if(owner?.budget&&j.hourly&&Number.isFinite(j.monthly_rent)){
     const prefs={...owner.budget,...local('newlife.costs',{})};
     const bills=['truck','fuel','insurance','food','phone','other'].map(k=>prefs[k]);

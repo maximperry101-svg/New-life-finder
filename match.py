@@ -105,6 +105,8 @@ def gate(j):
         stop.append("Outside US")
     if re.search(r"\b(pharmacy|pharmacist|nurse|physician|clinical|therapist|technical leader|chief|sr\.|epa certified|licensed plumber|certified electrician|internship|future growth|prospect pool)\b",title):
         stop.append("Specialized credentials or no current vacancy")
+    if j.get("origin") not in ("manual","scout","remote") and re.search(r"\b(?:sr|supervisor|manager|bilingual|asset management|lead maintenance|leasing|intern|talent pool|regional|certified)\b",title):
+        stop.append("Specialized employer role or pipeline")
     if j.get("remote") and not re.search(r"customer (?:service|support)|operations (?:coordinator|associate)|estimat|takeoff|dispatch|project (?:assistant|coordinator)|scheduling|logistics|entry.level|paid trainee|data entry",title):
         stop.append("Remote role outside current experience")
     if any(re.search(r"\b"+re.escape(term)+r"\b",title) for term in BLOCKED_TITLE) or (
@@ -116,7 +118,7 @@ def gate(j):
         j.get("training") or re.search(r"paid training|will train|no experience (?:required|necessary)",desc)):
         stop.append("No matching role or training")
     for line in re.split(r"[.\n;!]",text):
-        if re.search(r"not required|preferred|optional|will train|or equivalent (?:work )?experience|no cdl|non.cdl",line): continue
+        if re.search(r"not required|preferred|optional|will train|or equivalent (?:work )?experience|no cdl|non.cdl|no (?:hvac|epa) certification required|is a plus|are a plus|willing to train|within \d+ days",line): continue
         if any(re.search(r"\b"+re.escape(x)+r"\b",line) for x in BLOCKED_REQUIREMENTS) and (
             re.search(r"must|required|mandatory|minimum|need(?:s|ed)? |requires|valid cdl",line)
             or line.startswith(title) and any(x in title for x in BLOCKED_REQUIREMENTS)):
@@ -228,7 +230,8 @@ def normalize(row,origin="scout",today=None):
         raw=html.unescape(re.sub(r"<[^>]*>"," ",html.unescape(str(row["content"]))))
         description=" ".join(raw.split())[:11000]
         if re.search(r"(?i)(?:housing|rent|apartment|rental) discount|discount(?:ed| on) (?:rent|housing|apartments)",description):
-            housing="Rental discount mentioned. Confirm eligibility, actual rent, unit availability and move-in costs."
+            pct=re.search(r"(\d{1,2}%) (?:on.site |employee )?(?:housing|rent|rental|apartment) discount",description,re.I)
+            housing=(pct[1]+" rental discount advertised. " if pct else "Rental discount mentioned. ")+"Confirm eligibility, actual rent, unit availability and move-in costs."
             state="check"
         elif any(k in LOWERED(description) for k in HOUSING_TERMS):
             housing="Housing mentioned. Verify eligibility, rent and move-in date."
@@ -247,8 +250,12 @@ def normalize(row,origin="scout",today=None):
     else:
         label=str(pay or "")[:120]
         m=re.search(r"\$(\d{1,3}(?:\.\d{1,2})?)(?:\s*[-–]\s*\$?[\d.]+)?\s*(?:/|per )\s*(?:hr|hour)\b",label or description,re.I)
-        if m and "up to" not in label.lower():
-            wage=float(m.group(1));label=label or m.group(0)
+        if m:
+            prefix=(label or description)[max(0,m.start()-12):m.start()].lower()
+            if re.search(r"(?:up to|max(?:imum)?)\s*$",prefix):
+                label=label or "Up to "+m.group(0)
+            elif "up to" not in label.lower():
+                wage=float(m.group(1));label=label or m.group(0)
     if remote and ((period=="yr" and any(finite(n) and n<1000 for n in (row.get("salary_min"),row.get("salary_max"))))
                    or period=="period unknown" or (period=="hr" and (row.get("salary_max") or 0)>300)):
         # Older remote feeds marked low figures as annual. Do not guess the unit.

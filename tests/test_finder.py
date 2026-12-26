@@ -58,6 +58,17 @@ class Finder(unittest.TestCase):
         self.assertIsNone(normalize({**ROW,"location":"France"},"remote"))
         self.assertEqual(normalize({**ROW,"location":"Carmel, IN","housing":None})["group"],"local")
         self.assertEqual(normalize({**ROW,"location":"Carmel, CA","housing":None})["group"],"check")
+    def test_training_discount_no_pay_fabrication(self):
+        row={**ROW,"title":"Maintenance Technician - Make Ready","pay":None,"housing":None,"terms":"",
+             "rent":None,"requirements":"","content":"Up to $26/hr. Rent discount. No HVAC certification required if willing to train."}
+        job=normalize(row,"Example")
+        self.assertEqual(job["pay"],"Up to $26/hr")
+        self.assertIsNone(job["hourly"])
+        self.assertIsNone(normalize({**row,"title":"Bilingual Sr. Janitorial Operations Manager"},"Example"))
+        self.assertIsNone(normalize({**row,"title":"Associate - Asset Management (Hospitality)"},"Example"))
+        job=normalize({**row,"content":"Starting at $20/hour. 25% rent discount."},"Example")
+        self.assertEqual(job["hourly"],20)
+        self.assertIn("25%",job["housing"])
     def test_remote_rejects_specialist_and_dubious_units(self):
         record={**ROW,"location":"USA","source":"Jobicy","title":"Operations Coordinator",
                 "pay":None,"salary_min":14,"salary_max":20,"salary_period":"year"}

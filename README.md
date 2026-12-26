@@ -11,7 +11,7 @@ This public file contains employer details only. The company worker checks it ev
 and keeps its last valid snapshot on the volume. Finder refreshes from the company every three minutes,
 falls back to the direct public report and keeps stale rows under Verify first.
 A report is stale after five hours. Coverage counts areas searched, separately from the number of usable leads.
-Jobicy and Remotive are credited under Remote leads. The employer feed defaults to Olympus Property, Comstock and Waypoint. Override with comma-separated GREENHOUSE_BOARDS
+Jobicy and Remotive are credited under Remote leads. The employer feed defaults to Olympus Property, Comstock, Waypoint, Ackermann Group, Berkshire Group, Weinstein Properties and Paragon Properties. Override with comma-separated GREENHOUSE_BOARDS
 and SCOUT_FEEDS add validated employer board handles and trusted public JSON job feeds.
 Do not add secrets to feed URLs. Private profile data belongs only in Filler and encrypted Company storage.
 
