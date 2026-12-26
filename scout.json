@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T21:02:54.982Z",
+  "as_of": "2026-12-26T23:01:27.415Z",
   "regions": [
     "MW",
     "TX",
@@ -12,27 +12,21 @@
   ],
   "jobs": [
     {
-      "id": "force-4324472",
-      "region": "PAC",
-      "title": "Traveling Conveyor Installation Technician",
-      "employer": "Force Building Services",
-      "location": "Beaverton, OR",
-      "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472/c25fc116-830e-45c1-aba1-3cb1988e49ee",
-      "source": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472/c25fc116-830e-45c1-aba1-3cb1988e49ee",
+      "id": "nms-2026-31057",
+      "region": "AK",
+      "title": "Remote Kitchen Helper/Housekeeper",
+      "employer": "NMS",
+      "location": "Anchorage, AK",
+      "url": "https://careers.nmsusa.com/anchorage-ak/remote-kitchen-helperhousekeeper-seasonal-alyeska-pipeline-rotational/AC0A619CA4364ED688BCDE564E31AE77/job/",
+      "source": "https://careers.nmsusa.com/anchorage-ak/remote-kitchen-helperhousekeeper-seasonal-alyeska-pipeline-rotational/AC0A619CA4364ED688BCDE564E31AE77/job/",
       "checked": "2026-12-26",
       "state": "check",
-      "pay": [
-        24,
-        28
-      ],
-      "housing": "Company-paid hotel during project assignments; daily per diem.",
-      "terms": "Immediate hiring advertised; seasonal full-time, weekly pay, company-paid travel. Posting date and cutoff not stated; confirm first night, card holds and gaps between projects.",
-      "requirements": "Construction or mechanical experience preferred; technical diagrams, valid license with clean record, background and drug screening, lift 50 lb.",
-      "full_time": true,
+      "pay": null,
+      "housing": "Dormitory-style remote camp accommodation; cost not stated.",
+      "terms": "Seasonal rotational; now hiring advertised. Employer pays flights from Anchorage to camp; worker pays travel to Anchorage and pre-employment accommodation. Off-rotation lodging not stated. Direct page could not be reopened.",
+      "requirements": "12-hour shifts, physical fitness testing, lift 50 lb, English proficiency.",
       "permanent": false,
-      "start": "ASAP",
-      "lodging_mode": "paid_hotel",
-      "payroll": "Weekly"
+      "lodging_mode": "unknown"
     }
   ]
 }
