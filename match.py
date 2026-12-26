@@ -38,7 +38,7 @@ HOUSING_TERMS = ["employee housing","housing provided","housing available","staf
 LOCAL_TERMS = ["indianapolis","carmel","fishers","greenwood","lawrence","beech grove",
  "speedway","plainfield","avon","brownsburg","noblesville","cicero"]
 NAMES=dict(zip(CODES,REGIONS))
-TRANSFER=("guest services","front desk","attendant","estimator","estimating","takeoff","apprentice","trainee",
+TRANSFER=("detailer","host / hostess","barista","busser","porter","guest services","front desk","attendant","estimator","estimating","takeoff","apprentice","trainee",
           "coordinator","operations associate","customer support","customer service","dispatcher","hat maker",
           "logistics","inspection","production","shipping","installer","fabricat","technician","housekeeper",
           "equipment operator","route helper","steward","camp host","grounds","dockhand","driver helper")
@@ -101,8 +101,12 @@ def gate(j):
     location=LOWERED(j.get("location"))
     stop=[]
     if not title:stop.append("Missing title")
-    if re.search(r"\b(canada|canadian resident|mexico|united kingdom|australia)\b",location) and not j.get("remote"):
+    if re.search(r"\b(canada|canadian resident|(?<!new )mexico|united kingdom|australia)\b",location) and not j.get("remote"):
         stop.append("Outside US")
+    if re.search(r"\b(pharmacy|pharmacist|nurse|physician|clinical|therapist|technical leader|chief|sr\.|epa certified|licensed plumber|certified electrician|internship|future growth|prospect pool)\b",title):
+        stop.append("Specialized credentials or no current vacancy")
+    if j.get("remote") and not re.search(r"customer (?:service|support)|operations (?:coordinator|associate)|estimat|takeoff|dispatch|project (?:assistant|coordinator)|scheduling|logistics|entry.level|paid trainee|data entry",title):
+        stop.append("Remote role outside current experience")
     if any(re.search(r"\b"+re.escape(term)+r"\b",title) for term in BLOCKED_TITLE) or (
         "engineer" in title and not any(t in title for t in ENGINEER_OK)):
         stop.append("Specialist or unrelated title")
@@ -117,6 +121,10 @@ def gate(j):
             re.search(r"must|required|mandatory|minimum|need(?:s|ed)? |requires|valid cdl",line)
             or line.startswith(title) and any(x in title for x in BLOCKED_REQUIREMENTS)):
             stop.append("Mandatory credential"); break
+    if re.search(r"\b(?:must (?:have|hold|possess)|requires?|mandatory) (?:a |an )?(?:valid |current )?(?:epa|cdl|journeyman|hvac certification|bachelor)",text):
+        stop.append("Mandatory credential")
+    if re.search(r"housing (?:is )?(?:available )?only to (?:staff|employees) (?:who are |aged )?18[-–]28",text):
+        stop.append("Housing eligibility restricted")
     if j.get("url") and not safe_url(j["url"]):stop.append("Use a direct employer link")
     if j.get("remote") and not re.search(r"\b(?:us|usa|united states|north america|worldwide|anywhere|global)\b",location):
         stop.append("US eligibility unclear")
@@ -146,6 +154,11 @@ def rank(j,today):
     trade=bool(re.search(r"maintenan|painting|painter|facilit|grounds|construction|drywall|handyman|estimat|takeoff|building engineer|coating",title))
     train=j.get("training") or bool(re.search(r"paid training|apprentice|will train|training provided",desc))
     wage=j.get("hourly")
+    free_room=rent_pm==0 and housing
+    meals=free_room and bool(re.search(r"three meals|free meals|meals (?:provided )?at no (?:charge|cost)|meals daily|lodging and meals at no charge|room and meals at no charge",htext))
+    private_room=free_room and "private" in htext
+    continuity=free_room and bool(re.search(r"retained|days off|time off",htext))
+    hands_on=bool(re.search(r"housekeep|cleaning|custodi|detailer|porter|dishwash|dining room|equipment operator|delivery|production",title))
     flags=[]
     if state!="listed" or outdated:flags.append("Recheck posting")
     if not j.get("pay"):flags.append("Pay")
@@ -156,15 +169,20 @@ def rank(j,today):
     if j.get("specialty"):flags.append("Technical experience")
     if not fast and not start:flags.append("Start date")
     flags+=["Guaranteed hours","First payday"]
+    if j.get("remote"):flags.append("US location eligibility")
     rating={
         "housing": (14 if housing else 0)+(0 if rent_pm is None else 12 if rent_pm<=450 else 9 if rent_pm<=750 else 5 if rent_pm<=1000 else 2)
                  +(2 if housing and j.get("payroll_rent") else 0)+(2 if housing and j.get("fees")==0 else 0),
-        "fit":(25 if trade else 19 if train else 16)-(6 if j.get("specialty") else 0),
+        "fit":(25 if trade else 22 if hands_on else 19 if train else 16)-(6 if j.get("specialty") else 0),
         "career":min(20,(0 if not wage else 16 if wage>=23 else 14 if wage>=20 else 12 if wage>=17 else 8)+
                    (4 if train else 2 if j.get("permanent") else 0)),
         "speed":0 if later else 12 if fast else 7 if start and start>=today else 0,
         "stability":(6 if j.get("permanent") else 0)+(4 if j.get("full_time") else 0)
     }
+    if free_room:
+        rating["housing"]=30 if meals else 28
+    rating["stability"]=min(10,rating["stability"]+(4 if private_room else 0)+(2 if continuity else 0))
+    if re.search(r"advancement|career growth|promotion|tuition",desc):rating["career"]=min(20,rating["career"]+2)
     # Low rent alone overstates affordability at low wages. Compare posted
     # housing to a 35-hour gross scenario, not a guarantee of hours or take-home.
     if wage and rent_pm is not None:
@@ -206,7 +224,16 @@ def normalize(row,origin="scout",today=None):
     housing=row.get("housing") or ""
     if not isinstance(housing,str):housing="Housing flagged by source. Confirm terms." if housing else ""
     description=" ".join(str(row.get(k) or "") for k in ("description","terms","requirements","employment_type") if row.get(k))[:5000]
-    if not description and row.get("content"):description=html.unescape(re.sub(r"<[^>]*>"," ",html.unescape(str(row["content"]))))[:5000]
+    if not description and row.get("content"):
+        raw=html.unescape(re.sub(r"<[^>]*>"," ",html.unescape(str(row["content"]))))
+        description=" ".join(raw.split())[:11000]
+        if re.search(r"(?i)(?:housing|rent|apartment|rental) discount|discount(?:ed| on) (?:rent|housing|apartments)",description):
+            housing="Rental discount mentioned. Confirm eligibility, actual rent, unit availability and move-in costs."
+            state="check"
+        elif any(k in LOWERED(description) for k in HOUSING_TERMS):
+            housing="Housing mentioned. Verify eligibility, rent and move-in date."
+            state="check"
+        if re.search(r"(?:hvac|epa|plumbing)",description,re.I):row={**row,"specialty":True}
     period="hr"
     pay=row.get("pay")
     if not pay and (row.get("salary_min") or row.get("salary_max")):
@@ -222,6 +249,12 @@ def normalize(row,origin="scout",today=None):
         m=re.search(r"\$(\d{1,3}(?:\.\d{1,2})?)(?:\s*[-–]\s*\$?[\d.]+)?\s*(?:/|per )\s*(?:hr|hour)\b",label or description,re.I)
         if m and "up to" not in label.lower():
             wage=float(m.group(1));label=label or m.group(0)
+    if remote and ((period=="yr" and any(finite(n) and n<1000 for n in (row.get("salary_min"),row.get("salary_max"))))
+                   or period=="period unknown" or (period=="hr" and (row.get("salary_max") or 0)>300)):
+        # Older remote feeds marked low figures as annual. Do not guess the unit.
+        label=""; wage=None
+    if origin not in ("manual","scout","remote"):
+        description=description[:1850]
     j={k:row.get(k) for k in ("start","end","deadline","terms","requirements","rent","fees","hours","specialty","training","permanent","full_time","parking","payroll_rent")}
     j.update(title=title,company=company,location=location,description=description,url=url,housing=housing[:1000],
              source_url=safe_url(row.get("source")),housing_url=safe_url(row.get("housing_url")),
@@ -229,12 +262,15 @@ def normalize(row,origin="scout",today=None):
              origin=origin,region=NAMES.get(row.get("region"),region_for(location)),remote=remote,
              state=state,checked=row.get("checked") or str(row.get("updated_at") or "")[:10],pay=label,hourly=wage)
     if gate(j):return None
-    if origin=="manual" and not j.get("housing") and not any(k in LOWERED(description) for k in HOUSING_TERMS):
-        if not any(loc in LOWERED(location) for loc in LOCAL_TERMS):return None
     if not remote and origin not in ("scout","manual") and j["region"]=="Unclassified":return None
     j["key"]="|".join(LOWERED(x) for x in (title,company,location))[:590]
     if row.get("id") and origin=="scout":j["id"]=row["id"]
-    return rank(j,today)
+    j=rank(j,today)
+    if origin=="manual" and not j["housing_signal"] and j["group"]!="local":return None
+    if origin not in ("manual","scout","remote") and j["group"]!="local":
+        j["group"]="employer"
+        j["tier"]="Check terms"
+    return j
 
 
 def combine(streams,today=None):
@@ -245,7 +281,7 @@ def combine(streams,today=None):
             except (AttributeError,ValueError,TypeError,KeyError,IndexError,OverflowError):j=None
             if not j:
                 rejected+=1;continue
-            if origin not in ("scout","remote") and j["group"]=="check" and not j["housing_signal"]:
+            if origin not in ("scout","remote") and j["group"]!="local" and not j["housing_signal"]:
                 rejected+=1;continue
             # A single employer portal may list several different roles.
             key=re.sub("[^a-z0-9]+","",j["key"])
@@ -253,6 +289,6 @@ def combine(streams,today=None):
             if key in seen or u in seen:
                 duplicates+=1; continue
             seen.update([key,u]);jobs.append(j)
-    order=["matches","check","later","local","remote"]
-    jobs.sort(key=lambda j:(order.index(j["group"]),-j["score"],j["title"]))
+    order=["matches","check","later","employer","local","remote"]
+    jobs.sort(key=lambda j:(order.index(j["group"]),0 if j["group"]=="matches" and j["monthly_rent"]==0 else 1,-j["score"],-j["breakdown"]["fit"],j["title"]))
     return jobs,rejected,duplicates

@@ -11,7 +11,7 @@ This public file contains employer details only. The company worker checks it ev
 and keeps its last valid snapshot on the volume. Finder refreshes from the company every three minutes,
 falls back to the direct public report and keeps stale rows under Verify first.
 A report is stale after five hours. Coverage counts areas searched, separately from the number of usable leads.
-Jobicy and Remotive are credited under Remote leads. Optional comma-separated GREENHOUSE_BOARDS
+Jobicy and Remotive are credited under Remote leads. The employer feed defaults to Olympus Property, Comstock and Waypoint. Override with comma-separated GREENHOUSE_BOARDS
 and SCOUT_FEEDS add validated employer board handles and trusted public JSON job feeds.
 Do not add secrets to feed URLs. Private profile data belongs only in Filler and encrypted Company storage.
 
@@ -25,7 +25,7 @@ Sign out on shared devices. Maybe and No work locally when signed out. Signed-in
 persist on the company volume. Do not change NL_ENCRYPTION_KEY without migrating the encrypted records.
 
 The ranking uses housing 30, fit 25, pay and advancement 20, start 15, stability 10.
-The rent comparison uses the high posted rent and a 35-hour illustration at the low wage.
+Best matches shows advertised zero-rent roles first, then ranks by score and trade fit. The rent comparison uses the high posted rent and a 35-hour illustration at the low wage.
 It does not guarantee hours or a bed. The budget uses editable scenarios. Verify every assumption.
 Submit on the employer site and record the employer's confirmation manually. No sending, paid AI,
 automated employer form interaction or live trading is required for New Life.

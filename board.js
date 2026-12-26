@@ -46,7 +46,7 @@ function local(k,otherwise){try{return JSON.parse(localStorage.getItem(k))??othe
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{say('This browser blocked storage. Sign in to save.');return false}}
 const dollars=n=>Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}):'Unknown';
 const dateText=s=>s?new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})+' ET':'Pending';
-const groupNames={matches:'Best matches',check:'Verify first',later:'Later starts',remote:'Remote leads',local:'Local backup'};
+const groupNames={matches:'Best matches',check:'Verify first',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'};
 let report={jobs:[],regions:{},coverage:[],sources:[],errors:[]},owner=null,tab='search',hidden=false;
 let previous=local('newlife.jobs',[]);if(!Array.isArray(previous))previous=[];
 let phone=local('newlife.decisions',{}),byId=new Map(),live=new Map(),remembered=new Map();
@@ -99,7 +99,7 @@ function index(){
 function render(){
   index();const saved=tab==='saved';
   $('account').textContent=owner?'My profile':'Sign in';
-  $('title').textContent=saved?'Your job tracker':({matches:'Jobs with housing',check:'Verify these leads',later:'Later starts',remote:'Remote leads',local:'Local backup'}[category.value]||'Jobs with housing');
+  $('title').textContent=saved?'Your job tracker':({matches:'Jobs with housing',check:'Verify these leads',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'}[category.value]||'Jobs with housing');
   const status=report.updated?report.coverage.length+'/7 regions · '+dateText(report.updated)+'  ›':'Checking regional feed…';
   $('coverage').textContent=status;
   $('alert').textContent=(report.engine==='paused'?'Sync paused. ':'')+(report.errors.length?report.errors.join(' · '):'');
@@ -119,7 +119,7 @@ function render(){
   category.hidden=region.hidden=saved||hidden;
   const shown=saved||hidden?rows:regionRows.filter(j=>j.group===category.value);
   $('summary').textContent=hidden?'Hidden jobs':saved?(owner?'Private tracker':'Saved on this phone'):
-    category.value==='remote'?'Source links · check US eligibility':category.value==='check'?'Verify the role, pay and housing':category.value==='later'?'Starts more than 30 days out':category.value==='local'?'Near Indianapolis':shown.length+' ranked · housing unconfirmed';
+    category.value==='remote'?'Source links · check US eligibility':category.value==='employer'?'Verify eligibility, rent and pay':category.value==='check'?'Verify the role, pay and housing':category.value==='later'?'Starts more than 30 days out':category.value==='local'?'Near Indianapolis':shown.length+' ranked · '+(shown.some(j=>j.monthly_rent===0)?'no-rent leads first':'housing unconfirmed');
   const list=$('listing');list.replaceChildren();
   for(const j of shown)list.append(card(j));
   if(!shown.length){
@@ -144,15 +144,28 @@ function render(){
 }
 function card(j){
   const a=el('article'),r=remembered.get(j.key);
-  const bad=j.archived||j.group==='check'||j.group==='later';
+  const bad=j.archived||j.group==='check'||j.group==='later'||j.group==='employer';
   const label=j.archived?'Saved earlier · recheck':r?.status&&r.status!=='New'?r.status:
     j.group==='remote'?j.source:j.group==='later'?j.start:j.group==='check'?'Verify first':j.tier||'Review';
   a.append(box('line',el('span',label,'tag'+(bad?' warn':'')),Number.isFinite(j.score)?el('span',j.score+' / 100','score'):null),
     box('',el('h2',j.title),el('p',j.company+' · '+(j.location||'Location unknown'),'employer')));
   const facts=(value,sub)=>box('',value,el('small',sub));
   a.append(box('facts',facts(j.pay||'Check pay','Posted pay'),facts(j.monthly_rent!=null?dollars(j.monthly_rent)+'/mo':j.remote?'Remote':j.housing_signal?'Check rent':'Unknown',j.remote?'Work location':'Staff rent estimate')));
+  if(owner?.budget&&j.hourly&&Number.isFinite(j.monthly_rent)){
+    const prefs={...owner.budget,...local('newlife.costs',{})};
+    const bills=['truck','fuel','insurance','food','phone','other'].map(k=>prefs[k]);
+    if(bills.every(Number.isFinite)&&prefs.take>0&&prefs.take<=100){
+      const left=j.hourly*35*(52/12)*prefs.take/100-j.monthly_rent-(j.parking||0)-bills.reduce((a,b)=>a+b,0);
+      a.append(el('p',dollars(left)+'/mo left at 35 hrs/wk · estimate before unlisted costs','tag'))
+    }
+    if([prefs.due,prefs.days,prefs.daily,prefs.extra,prefs.reserve,prefs.cash,j.fees].every(Number.isFinite)){
+      const gap=prefs.due+prefs.days*prefs.daily+prefs.extra+prefs.reserve+j.fees-prefs.cash;
+      if(gap>0)a.append(el('p',dollars(gap)+' short if fees are due before payday, before rent.','warn'))
+    }
+  }
   if(j.housing)a.append(el('p',j.housing,'housing'));
   if(!j.housing&&!j.remote)a.append(el('p','Employer housing needs confirmation.','dim'));
+  if(!j.start&&!j.permanent&&!j.deadline&&j.group==='matches')a.append(el('p','Confirm start, hours and day-one availability.','smaller'));
   if(j.start||j.permanent||j.deadline)a.append(el('p',[j.permanent?'Year-round':'',j.start?'Start '+j.start:'',j.deadline?'Apply by '+j.deadline:''].filter(Boolean).join(' · '),'smaller'));
   if(j.archived)a.append(el('p','This job is outside the current feed. Confirm it is still open.','warn'));
   const more=[];
@@ -168,20 +181,21 @@ function card(j){
   if(r||owner)more.push(btn('Update application status',()=>track(j)));
   a.append(detail('Details & costs',...more));
   const direct=link(j.remote?'Open '+j.source+' ↗':'Employer ↗',j.url,'btn primary');
-  if(hidden)a.append(btn('Restore job',()=>decide(j,'New'),'lite'));
+  if(hidden)a.append(btn('Restore job',()=>decide(j,r.submitted?'Applied':r.has_packet?'Draft':'New'),'lite'));
   else{
-    a.append(box('action',direct,btn(r?.status==='Maybe'?'Saved ✓':'Maybe',()=>decide(j,'Maybe')),btn('No',()=>decide(j,'No'))));
+    a.append(box('action',direct,r?.submitted?btn('Status',()=>track(j)):btn(r?.status==='Maybe'?'Saved ✓':'Maybe',()=>decide(j,'Maybe')),btn('No',()=>decide(j,'No'))));
     a.append(btn(r?.has_packet?'Review draft':'Prepare application',()=>prepare(j,!!r?.has_packet),'lite'))
   }
   return a
 }
 function coverage(){
+  const feeds=Object.entries(report.employer_feeds||{}).map(([k,v])=>el('p',k+' · '+v+' jobs scanned','smaller'));
   const sources=report.sources.map(s=>el('p',s.source+' · '+s.last_result+(s.source==='filler'?'':' · '+s.records+' records')+' · '+dateText(s.last_run),'smaller'));
   const ul=el('ul');
   for(const [r,n] of Object.entries(report.regions))ul.append(el('li',r+' · '+(report.coverage.includes(r)?n+' retained':'not searched this cycle')));
   modal('Search coverage',el('p','Last scout report · '+dateText(report.updated)),ul,
-    el('p',(report.regional_received||0)+' regional records · '+(report.remote_received||0)+' remote records checked separately. '+(report.rejected||0)+' filtered · '+(report.duplicates||0)+' repeated.','dim'),
-    el('h3','Connections'),el('p','Finder via '+report.via+' · checked '+dateText(report.checked),'smaller'),...sources,
+    el('p',(report.regional_received||0)+' regional records · '+Object.values(report.employer_feeds||{}).reduce((a,b)=>a+b,0)+' employer records · '+(report.remote_received||0)+' remote records checked separately. '+(report.rejected||0)+' filtered · '+(report.duplicates||0)+' repeated.','dim'),
+    el('h3','Connections'),el('p','Finder via '+report.via+' · checked '+dateText(report.checked),'smaller'),...sources,...feeds,
     el('p','The national scout is scheduled every two hours. The financial review is scheduled at 8 am Eastern. The board checks for reports every few minutes.','dim'),
     el('p','Pause stops Company imports. Scheduled searches run separately.','dim'),
     owner?btn(report.engine==='paused'?'Resume imports':'Pause imports',async()=>{
@@ -368,6 +382,10 @@ $('account').onclick=()=>account().catch(e=>say(e.message));
 $('coverage').onclick=coverage;
 $('hidden').onclick=()=>{hidden=!hidden;render()};
 category.onchange=region.onchange=render;
+region.onchange=()=>{
+  const inRegion=report.jobs.filter(j=>!region.value||j.region===region.value);
+  if(!inRegion.some(j=>j.group===category.value))category.value=inRegion[0]?.group||'matches';render()
+};
 load();workspace().catch(()=>{owner=null;render()});
 setInterval(()=>{if(!document.hidden&&!$('modal').open)load()},180000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('modal').open)load()});

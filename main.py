@@ -22,7 +22,8 @@ DIRECT = "https://raw.githubusercontent.com/maximperry101-svg/New-life-finder/re
 COOKIE = "__Host-newlife"
 ROUTES = {("POST","login"),("GET","workspace"),("GET","profile"),("PUT","profile"),
           ("POST","engine"),("POST","decision"),("POST","packet")}
-BOARDS = [s.strip() for s in os.getenv("GREENHOUSE_BOARDS","").split(",") if re.fullmatch(r"[a-zA-Z0-9_-]+",s.strip())]
+EMPLOYERS={"olympusproperty":"Olympus Property","comstock":"Comstock","wms":"Waypoint Management Services"}
+BOARDS = [s.strip() for s in os.getenv("GREENHOUSE_BOARDS",",".join(EMPLOYERS)).split(",") if re.fullmatch(r"[a-zA-Z0-9_-]+",s.strip())]
 EXTRAS = [s.strip() for s in os.getenv("SCOUT_FEEDS","").split(",") if safe_url(s.strip()) and "autonomous-company-" not in s]
 state = {"regional":None, "remote":[], "sources":[], "extras":{}, "errors":[], "extra_errors":[],
          "filler_checked":None,"synced_at":None,"engine":"starting","via":"starting","last_attempt":None}
@@ -93,13 +94,13 @@ async def refresh_extras():
             rows=data if isinstance(data,list) else data.get("jobs",data.get("opportunities"))
             if not isinstance(rows,list): raise ValueError()
             if ats:
-                rows=[dict(title=r.get("title"),company=label,location=(r.get("location") or {}).get("name"),
+                rows=[dict(title=r.get("title"),company=EMPLOYERS.get(label,label),location=(r.get("location") or {}).get("name"),
                     url=r.get("absolute_url"),content=r.get("content"),checked=datetime.now(LOCAL).date().isoformat(),state="listed")
                     for r in rows if isinstance(r,dict)]
-            state["extras"][label]=rows[:1500]
+            state["extras"][EMPLOYERS.get(label,label)]=rows[:1500]
         except Exception:
             failures.append(label+" unavailable")
-            state["extras"].pop(label,None)
+            state["extras"].pop(EMPLOYERS.get(label,label),None)
     await asyncio.gather(*(pull(s,"https://boards-api.greenhouse.io/v1/boards/"+s+"/jobs?content=true",True) for s in BOARDS),
                          *(pull(urlsplit(s).hostname,s,False) for s in EXTRAS))
     state["extra_errors"]=failures
@@ -168,11 +169,11 @@ def opportunities():
         for j in jobs:
             if j["origin"]=="scout" and j["group"]=="matches":
                 j.update(group="check",tier="Recheck")
-    regions={k:sum(j["region"]==k and j["origin"]=="scout" for j in jobs) for k in NAMES.values()}
+    regions={k:sum(j["region"]==k and not j["remote"] for j in jobs) for k in NAMES.values()}
     return {"jobs":jobs,"regions":regions,"coverage":coverage,"stale":stale,"updated":feed.get("as_of"),
         "sources":s["sources"],"synced_at":s["synced_at"],"checked":s["last_attempt"],"via":s["via"],
         "filler_checked":s["filler_checked"],"engine":s["engine"],"errors":errors,"rejected":rejected,
-        "duplicates":duplicates,"regional_received":len(feed.get("jobs",[])),"remote_received":len(s["remote"])}
+        "duplicates":duplicates,"employer_feeds":{k:len(v) for k,v in s["extras"].items()}, "regional_received":len(feed.get("jobs",[])),"remote_received":len(s["remote"])}
 
 
 class Job(BaseModel):
@@ -190,7 +191,7 @@ def score(job:Job):
     row=job.model_dump()
     row["checked"]=datetime.now(LOCAL).date().isoformat()
     item=normalize(row,"manual")
-    if not item:return {"score":0,"verdict":"REJECT","reasons":gate(row) or ["Missing information or invalid link."]}
+    if not item:return {"score":0,"verdict":"REJECT","reasons":gate(row) or ["Check the employer link and describe a housing option for out-of-town work."]}
     return {"score":item["score"],"verdict":item["tier"],"job":item,"reasons":item["missing"]}
 
 

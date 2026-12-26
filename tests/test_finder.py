@@ -54,10 +54,29 @@ class Finder(unittest.TestCase):
         self.assertTrue(main.opportunities()["stale"])
         self.assertEqual(main.opportunities()["jobs"][0]["group"],"check")
     def test_remote_and_local(self):
-        self.assertEqual(normalize({**ROW,"location":"USA","source":"Jobicy"},"remote")["group"],"remote")
+        self.assertEqual(normalize({**ROW,"location":"USA","source":"Jobicy","title":"Customer Service Representative"},"remote")["group"],"remote")
         self.assertIsNone(normalize({**ROW,"location":"France"},"remote"))
         self.assertEqual(normalize({**ROW,"location":"Carmel, IN","housing":None})["group"],"local")
         self.assertEqual(normalize({**ROW,"location":"Carmel, CA","housing":None})["group"],"check")
+    def test_remote_rejects_specialist_and_dubious_units(self):
+        record={**ROW,"location":"USA","source":"Jobicy","title":"Operations Coordinator",
+                "pay":None,"salary_min":14,"salary_max":20,"salary_period":"year"}
+        self.assertEqual(normalize(record,"remote")["pay"],"")
+        self.assertIsNone(normalize({**record,"title":"Pharmacy Technician"},"remote"))
+        self.assertIsNone(normalize({**record,"title":"Water Facilities Technical Leader"},"remote"))
+    def test_discount_stays_separate(self):
+        r=normalize({**ROW,"housing":None,"terms":"","requirements":"","content":"40% on-site housing discount",
+                     "rent":None,"pay":None},"Example employer")
+        self.assertEqual(r["group"],"employer")
+        self.assertIn("discount",r["housing"])
+    def test_free_board_with_no_confirmed_start(self):
+        r=normalize({**ROW,"title":"Housekeeper","housing":"Free private room with three meals a day",
+                     "rent":[0,0,"month"],"full_time":False,"permanent":False,"pay":[18,18]})
+        self.assertEqual(r["monthly_rent"],0)
+        self.assertIn("Start date",r["missing"])
+        self.assertEqual(r["breakdown"]["speed"],0)
+        self.assertEqual(r["breakdown"]["housing"],30)
+        self.assertEqual(r["group"],"matches")
     def test_manual(self):
         body={"title":"Maintenance Worker","company":"Farm","pay":"$20/hr","location":"Salida, CO","housing":"Staff housing"}
         response=self.client.post("/score",json=body).json()
