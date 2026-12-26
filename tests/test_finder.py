@@ -143,3 +143,36 @@ class Finder(unittest.TestCase):
         self.assertEqual(evidence(row,body),"posting found")
         self.assertEqual(evidence(row,body+" This position is filled."),"recheck")
         self.assertEqual(evidence(row,body.replace("Yes","No")),"unknown")
+    def test_lodging_is_not_a_rental_unit(self):
+        for mode,description,signal in [
+            ("paid_hotel","Company pays for hotel rooms during projects",True),
+            ("reimbursed","Hotel costs reimbursed on payroll",False),
+            ("allowance","Per diem for lodging",False),("unknown","Book your own lodging",False)]:
+            job=normalize({**ROW,"lodging_mode":mode,"housing":description,"rent":[0,0,"week"]})
+            self.assertEqual(job["lodging_mode"],mode)
+            self.assertEqual(job["housing_signal"],signal)
+            self.assertIsNone(job["monthly_rent"])
+            self.assertEqual(job["group"],"check")
+        self.assertEqual(normalize({**ROW,"lodging_mode":"paid_hotel","housing":"Hotel is reimbursed"})["lodging_mode"],"reimbursed")
+        self.assertEqual(normalize({**ROW,"housing":"Staff lodging provided","rent":[0,0,"month"]})["monthly_rent"],0)
+    def test_near_term_is_recent_and_still_ahead(self):
+        for offset in [-1,0,14,15,31]:
+            job=normalize({**ROW,"start":str(TODAY+timedelta(days=offset))})
+            self.assertEqual(job["soon"],0<=offset<=14)
+        self.assertTrue(normalize({**ROW,"start":"ASAP"})["soon"])
+        self.assertFalse(normalize({**ROW,"start":"ASAP","checked":str(TODAY-timedelta(days=8))})["soon"])
+        self.assertFalse(normalize({**ROW,"terms":"Immediate start?"})["soon"])
+    def test_retail_not_commission(self):
+        self.assertIsNotNone(normalize({**ROW,"title":"Retail Sales Stocker"}))
+        self.assertIsNotNone(normalize({**ROW,"title":"Retail Sales Worker"}))
+        self.assertIsNone(normalize({**ROW,"title":"Retail Sales Worker","terms":"Commission only"}))
+        self.assertIsNone(normalize({**ROW,"title":"Sales Manager"}))
+    def test_salary_and_conflicting_stipend_are_not_hourly(self):
+        salary=normalize({**ROW,"pay":None,"annual_pay":[60000,72000],"payroll":"Every two weeks"})
+        self.assertEqual(salary["pay"],"$60,000–$72,000/yr")
+        self.assertEqual(salary["payroll"],"Every two weeks")
+        self.assertIsNone(salary["hourly"])
+        stipend=normalize({**ROW,"pay":None,"terms":"Conflicting wages, $8–$15/hr and stipend listed"})
+        self.assertIsNone(stipend["hourly"])
+        self.assertFalse(stipend["pay"])
+        self.assertEqual(stipend["group"],"check")

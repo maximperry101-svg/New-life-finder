@@ -19,9 +19,11 @@
 <main class="wrap">
 <nav aria-label="Board"><button id="searchTab" class="active">Search</button><button id="savedTab">Saved</button><button id="budgetTab">Budget</button><button id="add">+ Add job</button></nav>
 <section id="search">
+<div id="shortcuts" aria-label="Quick filters" role="group"></div>
 <div class="line filters">
 <select id="category" aria-label="Job group"></select><select id="region" aria-label="Region"><option value="">All regions</option></select>
 </div>
+<div id="trackerInfo" hidden></div>
 <div class="line sub"><span id="summary" aria-live="polite"></span><button id="hidden" class="link">Show hidden</button></div>
 <div id="listing" class="cards"></div>
 <div id="extras"></div>

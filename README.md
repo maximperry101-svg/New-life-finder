@@ -35,3 +35,15 @@ Best matches shows advertised zero-rent roles first, then ranks by score and tra
 It does not guarantee hours or a bed. The budget uses editable scenarios. Verify every assumption.
 Submit on the employer site and record the employer's confirmation manually. No sending, paid AI,
 automated employer form interaction or live trading is required for New Life.
+
+## Phone shortcuts
+
+The board accepts bookmark links for [near-term starts](https://new-life-finder-production.up.railway.app/?view=soon),
+[zero advertised rent](https://new-life-finder-production.up.railway.app/?view=free),
+[travel crews](https://new-life-finder-production.up.railway.app/?view=travel) and
+[the private tracker](https://new-life-finder-production.up.railway.app/?view=saved).
+These filters overlap. Near-term roles require a recent check and an explicit ASAP or start date within 14 days.
+Travel roles distinguish paid hotels, reimbursement, allowances and unknown costs.
+Confirm gaps between jobs and any first-night deposit. An annual salary or ambiguous stipend never feeds hourly budget math.
+The signed-in tracker separates imported drafts and receipts. A recorded submission suppresses repeat suggestions.
+Gmail links open a search. Delivery and employer replies require a separate check.

@@ -38,7 +38,7 @@ HOUSING_TERMS = ["employee housing","housing provided","housing available","staf
 LOCAL_TERMS = ["indianapolis","carmel","fishers","greenwood","lawrence","beech grove",
  "speedway","plainfield","avon","brownsburg","noblesville","cicero"]
 NAMES=dict(zip(CODES,REGIONS))
-TRANSFER=("detailer","host / hostess","barista","busser","porter","guest services","front desk","attendant","estimator","estimating","takeoff","apprentice","trainee",
+TRANSFER=("valet","stocker","merchandiser","dog sledding guide","retail sales worker","retail associate","detailer","host / hostess","barista","busser","porter","guest services","front desk","attendant","estimator","estimating","takeoff","apprentice","trainee",
           "coordinator","operations associate","customer support","customer service","dispatcher","hat maker",
           "logistics","inspection","production","shipping","installer","fabricat","technician","housekeeper",
           "equipment operator","route helper","steward","camp host","grounds","dockhand","driver helper")
@@ -94,6 +94,21 @@ def money(pay,period):
     return num(pay[0])+("–"+num(pay[1]) if pay[1]!=pay[0] else "")+"/"+period
 
 
+def lodging_mode(row,description):
+    mode=LOWERED(row.get("lodging_mode"))
+    if mode in ("reimbursed","allowance","unknown"):return mode
+    s=LOWERED(row.get("housing"))+" "+LOWERED(description)
+    if re.search(r"no (?:company |employer )?(?:paid )?(?:hotel|lodging)|(?:hotel|lodging) (?:is )?not (?:covered|provided|paid)|own lodging|arrange your own",s):
+        return "unknown"
+    if re.search(r"(?:hotel|lodging).{0,25}reimburs|reimburs.{0,25}(?:hotel|lodging)|pay (?:for )?(?:your )?(?:own )?(?:hotel|lodging) (?:first|upfront)",s):
+        return "reimbursed"
+    if mode=="paid_hotel" or re.search(r"(?:employer|company)[ -]+(?:books and pays|pays|paid).{0,32}(?:hotel|lodging)|hotel rooms? (?:is |are )?provided",s):
+        return "paid_hotel"
+    if not row.get("rent") and re.search(r"lodging (?:stipend|allowance)|per diem only|per diem for lodging",s):
+        return "allowance"
+    return ""
+
+
 def gate(j):
     title=LOWERED(j["title"])
     desc=LOWERED(j.get("description"))
@@ -109,7 +124,8 @@ def gate(j):
         stop.append("Specialized employer role or pipeline")
     if j.get("remote") and not re.search(r"customer (?:service|support)|operations (?:coordinator|associate)|estimat|takeoff|dispatch|project (?:assistant|coordinator)|scheduling|logistics|entry.level|paid trainee|data entry",title):
         stop.append("Remote role outside current experience")
-    if any(re.search(r"\b"+re.escape(term)+r"\b",title) for term in BLOCKED_TITLE) or (
+    retail=bool(re.fullmatch(r"(?:retail )?sales (?:stocker|worker|floor associate|clerk)(?:\s*[-–|].*)?",title))
+    if any(re.search(r"\b"+re.escape(term)+r"\b",title) for term in BLOCKED_TITLE if not (term=="sales" and retail)) or (
         "engineer" in title and not any(t in title for t in ENGINEER_OK)):
         stop.append("Specialist or unrelated title")
     if re.search(r"commission[ -]only|unpaid (?:work|training|internship)|pay (?:an? )?(?:application|employment) fee|crypto|forex",text):
@@ -138,11 +154,13 @@ def rank(j,today):
     title=LOWERED(j["title"])
     htext=LOWERED(j.get("housing"))
     housing=bool(htext and htext not in {"none","no","false","unknown","0","n/a","not provided","not available"}) or any(k in desc for k in HOUSING_TERMS)
-    if WEAK_HOUSING.search(desc+" "+htext) or j.get("remote"): housing=False
+    mode=j.get("lodging_mode")
+    if mode=="paid_hotel":housing=True
+    if mode in ("reimbursed","allowance","unknown") or WEAK_HOUSING.search(desc+" "+htext) or j.get("remote"): housing=False
     j["housing_signal"]=housing
     rent=j.get("rent")
     rent_pm=None
-    if housing and isinstance(rent,list) and len(rent)==3 and all(finite(v) for v in rent[:2]) and rent[0]<=rent[1]:
+    if housing and not mode and isinstance(rent,list) and len(rent)==3 and all(finite(v) for v in rent[:2]) and rent[0]<=rent[1]:
         mult={"day":365/12,"week":52/12,"fortnight":26/12,"month":1}.get(str(rent[2]))
         if mult:rent_pm=round(rent[1]*mult,2)
     j["monthly_rent"]=rent_pm
@@ -153,23 +171,25 @@ def rank(j,today):
     later=bool(start and (start-today).days>30)
     fast=j.get("start")=="ASAP" or bool(start and 0<=(start-today).days<=14) or bool(re.search(r"immediate start|start immediately",desc))
     local=bool(re.search(r",\s*(?:IN|Indiana)\b",j["location"],re.I)) and LOWERED(j["location"]).split(",")[0].strip() in LOCAL_TERMS
-    trade=bool(re.search(r"maintenan|painting|painter|facilit|grounds|construction|drywall|handyman|estimat|takeoff|building engineer|coating",title))
+    trade=bool(re.search(r"maintenan|painting|painter|facilit|grounds|construction|drywall|handyman|estimat|takeoff|building engineer|coating|\bstocker\b|\bwarehouse (?:worker|associate)\b",title))
     train=j.get("training") or bool(re.search(r"paid training|apprentice|will train|training provided",desc))
     wage=j.get("hourly")
     free_room=rent_pm==0 and housing
     meals=free_room and bool(re.search(r"three meals|free meals|meals (?:provided )?at no (?:charge|cost)|meals daily|lodging and meals at no charge|room and meals at no charge",htext))
     private_room=free_room and "private" in htext
     continuity=free_room and bool(re.search(r"retained|days off|time off",htext))
-    hands_on=bool(re.search(r"housekeep|cleaning|custodi|detailer|porter|dishwash|dining room|equipment operator|delivery|production",title))
+    hands_on=bool(re.search(r"housekeep|cleaning|custodi|detailer|porter|dishwash|dining room|equipment operator|delivery|production|stock(?:ing|er)|warehouse|merchandis|liner installer|retail sales worker",title))
     flags=[]
     if state!="listed" or outdated:flags.append("Recheck posting")
     if not j.get("pay"):flags.append("Pay")
-    if not j.get("remote") and not local:
+    if mode:
+        flags+=["Who pays at check-in","First night and card hold","Lodging between projects","Travel and mileage pay"]
+    elif not j.get("remote") and not local:
         flags.append("Day-one room" if housing else "Housing benefit unconfirmed")
         if rent_pm is None:flags.append("Rent")
         if not finite(j.get("fees")):flags.append("Move-in costs")
     if j.get("specialty"):flags.append("Technical experience")
-    if not fast and not start:flags.append("Start date")
+    if not start or start<today:flags.append("Start date")
     flags+=["Guaranteed hours","First payday"]
     if j.get("remote"):flags.append("US location eligibility")
     rating={
@@ -196,6 +216,7 @@ def rank(j,today):
     score=sum(rating.values())
     group="matches"
     if j.get("remote"):group="remote"
+    elif mode:group="check"
     elif local:group="local"
     elif later:group="later"
     elif outdated or state!="listed" or not housing or not j.get("pay") or not j.get("url"):group="check"
@@ -207,6 +228,7 @@ def rank(j,today):
     if group=="matches" and j.get("specialty"):score=min(74,score)
     if group=="matches" and j.get("fees") is None:score=min(84,score)
     j.update(score=score,breakdown=rating,group=group,missing=flags,arrival_cost="unverified",
+             soon=bool(not outdated and not later and (j.get("start")=="ASAP" or (start and 0<=(start-today).days<=14))),
              tier="Priority review" if score>=85 else "Prepare" if score>=75 else "Investigate" if score>=65 else "Research")
     return j
 
@@ -239,6 +261,9 @@ def normalize(row,origin="scout",today=None):
         if re.search(r"(?:hvac|epa|plumbing)",description,re.I):row={**row,"specialty":True}
     period="hr"
     pay=row.get("pay")
+    if not pay and row.get("annual_pay"):
+        pay=row.get("annual_pay")
+        period="yr"
     if not pay and (row.get("salary_min") or row.get("salary_max")):
         lo,hi=row.get("salary_min"),row.get("salary_max")
         period={"hour":"hr","hourly":"hr","year":"yr","month":"mo","week":"wk"}.get(row.get("salary_period"),"period unknown")
@@ -256,6 +281,8 @@ def normalize(row,origin="scout",today=None):
                 label=label or "Up to "+m.group(0)
             elif "up to" not in label.lower():
                 wage=float(m.group(1));label=label or m.group(0)
+    if not pay and re.search(r"\bstipend\b|\bconflicting (?:pay|wages)\b",description,re.I):
+        label=""; wage=None
     if remote and ((period=="yr" and any(finite(n) and n<1000 for n in (row.get("salary_min"),row.get("salary_max"))))
                    or period=="period unknown" or (period=="hr" and (row.get("salary_max") or 0)>300)):
         # Older remote feeds marked low figures as annual. Do not guess the unit.
@@ -264,6 +291,7 @@ def normalize(row,origin="scout",today=None):
         description=description[:1850]
     j={k:row.get(k) for k in ("start","end","deadline","terms","requirements","rent","fees","hours","specialty","training","permanent","full_time","parking","payroll_rent")}
     j.update(title=title,company=company,location=location,description=description,url=url,housing=housing[:1000],
+             lodging_mode=lodging_mode(row,description) if not remote else "",payroll=str(row.get("payroll") or "")[:65],
              source_url=safe_url(row.get("source")),housing_url=safe_url(row.get("housing_url")),
              source=str(row.get("source") or "Company") if remote else "Regional scout" if origin=="scout" else origin,
              origin=origin,region=NAMES.get(row.get("region"),region_for(location)),remote=remote,
@@ -273,7 +301,7 @@ def normalize(row,origin="scout",today=None):
     j["key"]="|".join(LOWERED(x) for x in (title,company,location))[:590]
     if row.get("id") and origin=="scout":j["id"]=row["id"]
     j=rank(j,today)
-    if origin=="manual" and not j["housing_signal"] and j["group"]!="local":return None
+    if origin=="manual" and not j["housing_signal"] and not j["lodging_mode"] and j["group"]!="local":return None
     if origin not in ("manual","scout","remote") and j["group"]!="local":
         j["group"]="employer"
         j["tier"]="Check terms"

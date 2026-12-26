@@ -46,11 +46,28 @@ function local(k,otherwise){try{return JSON.parse(localStorage.getItem(k))??othe
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{say('This browser blocked storage. Sign in to save.');return false}}
 const dollars=n=>Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}):'Unknown';
 const dateText=s=>s?new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})+' ET':'Pending';
-const groupNames={matches:'Best matches',check:'Verify first',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'};
+const shortcuts={soon:'Start soon',free:'No rent',travel:'Travel crews'};
+const groupNames={matches:'Best matches',...shortcuts,check:'Verify first',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'};
+const lodgingLabels={paid_hotel:'Paid hotel',reimbursed:'Reimbursed',allowance:'Allowance',unknown:'Confirm costs'};
+function inGroup(j,g){
+  if(g==='soon')return j.soon&&j.housing_signal&&!j.remote&&j.group!=='later';
+  if(g==='free')return j.housing_signal&&j.monthly_rent===0&&!j.lodging_mode;
+  if(g==='travel')return !!j.lodging_mode&&!j.remote;
+  return j.group===g
+}
+const initialView=new URLSearchParams(location.search).get('view');
 let report={jobs:[],regions:{},coverage:[],sources:[],errors:[]},owner=null,tab='search',hidden=false;
 let previous=local('newlife.jobs',[]);if(!Array.isArray(previous))previous=[];
 let phone=local('newlife.decisions',{}),byId=new Map(),live=new Map(),remembered=new Map();
 const category=$('category'),region=$('region');
+if(initialView==='saved')tab='saved';
+if(Object.hasOwn(groupNames,initialView))category.add(new Option(groupNames[initialView],initialView));
+function rememberView(){
+  const url=new URL(location.href);
+  const v=tab==='saved'?'saved':category.value;
+  if(!v||v==='matches')url.searchParams.delete('view');else url.searchParams.set('view',v);
+  if(url.href!==location.href)history.replaceState(null,'',url)
+}
 let retry;
 async function api(name,body,method=body?'POST':'GET'){
   const r=await fetch('/api/owner/'+name,{method,headers:{'Content-Type':'application/json','X-New-Life':'board'},
@@ -110,18 +127,44 @@ function render(){
     const s=remembered.get(j.key)?.status;
     if(hidden)return s==='No';
     if(saved)return s&&!['New','No'].includes(s);
-    return !j.archived&&s!=='No'&&!['Applied','Interview','Rejected','Offer'].includes(s)
+    return !j.archived&&!remembered.get(j.key)?.submitted&&s!=='No'&&!['Applied','Interview','Rejected','Offer'].includes(s)
   });
   const old=category.value;category.replaceChildren();
   const regionRows=rows.filter(j=>!region.value||j.region===region.value);
-  for(const [k,v] of Object.entries(groupNames))category.add(new Option(v+' · '+regionRows.filter(j=>j.group===k).length,k));
+  const count=k=>regionRows.filter(j=>inGroup(j,k)).length;
+  for(const [k,v] of Object.entries(groupNames))category.add(new Option(v+' · '+count(k),k));
   if(old)category.value=old;
   if(!saved&&!hidden&&report.stale&&category.value==='matches'&&!rows.some(j=>j.group==='matches')&&rows.some(j=>j.group==='check')){
     category.value='check';$('title').textContent='Verify these leads'
   }
   category.hidden=region.hidden=saved||hidden;
-  const shown=saved||hidden?rows:regionRows.filter(j=>j.group===category.value);
+  const shown=saved||hidden?rows:regionRows.filter(j=>inGroup(j,category.value));
+  const quick=$('shortcuts');quick.hidden=saved||hidden;quick.replaceChildren();
+  if(!saved&&!hidden){
+    for(const [k,label] of Object.entries(shortcuts)){
+      const selected=category.value===k;
+      const b=btn(label+' · '+count(k),()=>{category.value=selected?'matches':k;render()});
+      b.setAttribute('aria-pressed',String(selected));quick.append(b)
+    }
+    if(shortcuts[category.value])$('title').textContent=({soon:'Near-term starts',free:'Jobs with no rent',travel:'Travel crews'})[category.value];
+    if(category.value==='travel')shown.sort((a,b)=>Number(b.lodging_mode==='paid_hotel')-Number(a.lodging_mode==='paid_hotel')||b.score-a.score);
+  }
+  rememberView();
+  const info=$('trackerInfo');info.hidden=!saved||hidden;info.replaceChildren();
+  if(saved&&!hidden){
+    const tracked=shown.map(j=>remembered.get(j.key));
+    if(!owner)info.append(btn('Sign in for your private tracker',()=>login(),'primary'));
+    else{
+      info.append(el('strong',tracked.filter(r=>r.submitted).length+' confirmed'),
+        el('span',tracked.filter(r=>!r.submitted&&(r.status==='Draft'||r.job?.draft_subject)).length+' drafts'));
+      if(tracked.some(r=>r.job?.draft_subject&&!r.submitted))info.append(link('Gmail drafts ↗','https://mail.google.com/mail/u/0/#drafts'))
+    }
+    shown.sort((a,b)=>String(remembered.get(b.key).date||'').localeCompare(String(remembered.get(a.key).date||'')))
+  }
   $('summary').textContent=hidden?'Hidden jobs':saved?(owner?'Private tracker':'Saved on this phone'):
+    category.value==='soon'?'ASAP or within 14 days · confirm room':
+    category.value==='free'?'Advertised zero rent · verify move-in':
+    category.value==='travel'?'Check first night and gaps in work':
     category.value==='remote'?'Source links · check US eligibility':category.value==='employer'?'Verify eligibility, rent and pay':category.value==='check'?'Verify the role, pay and housing':category.value==='later'?'Starts more than 30 days out':category.value==='local'?'Near Indianapolis':shown.length+' ranked · '+(shown.some(j=>j.monthly_rent===0)?'no-rent leads first':'housing unconfirmed');
   const list=$('listing');list.replaceChildren();
   for(const j of shown)list.append(card(j));
@@ -130,7 +173,7 @@ function render(){
       !report.updated?'Waiting for the first report. The board will retry automatically.':'No jobs match these filters.','dim');
     const empty=box('box',help);
     if(!saved&&!hidden&&report.updated){
-      const next=Object.keys(groupNames).find(k=>k!==category.value&&regionRows.some(j=>j.group===k));
+      const next=Object.keys(groupNames).find(k=>k!==category.value&&count(k));
       if(next)empty.append(btn('View '+groupNames[next].toLowerCase(),()=>{category.value=next;render()},'link'));
       if(region.value)empty.append(btn('Search all regions',()=>{region.value='';render()},'link'))
     }
@@ -138,7 +181,6 @@ function render(){
   }
   const x=$('extras');x.replaceChildren();
   if(saved){
-    if(!owner)x.append(btn('Sign in for saved drafts',()=>login(),'primary'));
     if(owner&&[...remembered.values()].some(r=>r.device))x.append(btn('Sync phone saves',syncPhone,'lite'));
     x.append(btn('Export my tracked jobs',()=>download('new-life-jobs.json',JSON.stringify([...remembered.values()],null,2),'application/json')));
     for(const j of owner?.legacy||[])x.append(detail('Earlier Company draft · '+j.title,el('pre',j.draft)))
@@ -153,7 +195,22 @@ function card(j){
   a.append(box('line',el('span',label,'tag'+(bad?' warn':'')),Number.isFinite(j.score)?el('span',j.score+' / 100','score'):null),
     box('',el('h2',j.title),el('p',j.company+' · '+(j.location||'Location unknown'),'employer')));
   const facts=(value,sub)=>box('',value,el('small',sub));
-  a.append(box('facts',facts(j.pay||'Check pay','Posted pay'),facts(j.monthly_rent!=null?dollars(j.monthly_rent)+'/mo':j.remote?'Remote':j.housing_signal?'Check rent':'Unknown',j.remote?'Work location':j.group==='employer'?'Rent after discount':'Staff rent estimate')));
+  if(r?.submitted&&!hidden){
+    const note=box('receipt',el('p','Receipt recorded · '+dateText(r.submitted)));
+    if(r.follow_up)note.append(el('p','Suggested follow-up · '+new Date(r.follow_up+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})));
+    a.append(note);
+    if(r.status==='Applied')a.append(btn('Copy follow-up',()=>followUp(j),'lite'));
+    a.append(btn('Update status',()=>track(j),'primary'));
+    if(j.url)a.append(link('View employer ↗',j.url,'btn'));
+    if(r.has_packet)a.append(btn('Review draft',()=>prepare(j,true),'lite'));
+    return a
+  }
+  if(r?.job?.draft_subject&&!hidden){
+    a.append(el('p','Saved in Gmail. Check Sent before sending a draft. Record confirmation after applying.','dim'),
+      link('Find draft in Gmail ↗','https://mail.google.com/mail/u/0/#search/'+encodeURIComponent('in:drafts subject:"'+r.job.draft_subject+'"'),'btn primary'));
+  }
+  if(!j.archived||j.pay||j.housing)a.append(box('facts',facts(j.pay||'Check pay',j.payroll||'Posted pay'),facts(lodgingLabels[j.lodging_mode]||(j.monthly_rent!=null?dollars(j.monthly_rent)+'/mo':j.remote?'Remote':j.housing_signal?'Check rent':'Unknown'),j.lodging_mode?'While on assignment':j.remote?'Work location':j.group==='employer'?'Rent after discount':'Staff rent estimate')));
+  if(j.lodging_mode)a.append(el('p',j.lodging_mode==='paid_hotel'?'Confirm who pays at check-in and where you stay between assignments.':'Upfront hotel costs may be yours. Check reimbursement timing.','warn'));
   if(owner?.budget&&j.hourly&&Number.isFinite(j.monthly_rent)){
     const prefs={...owner.budget,...local('newlife.costs',{})};
     const bills=['truck','fuel','insurance','food','phone','other'].map(k=>prefs[k]);
@@ -185,10 +242,10 @@ function card(j){
   if(r||owner)more.push(btn('Update application status',()=>track(j)));
   a.append(detail('Details & costs',...more));
   const direct=link(j.remote?'Open '+j.source+' ↗':'Employer ↗',j.url,'btn primary');
-  if(hidden)a.append(btn('Restore job',()=>decide(j,r.submitted?'Applied':r.has_packet?'Draft':'New'),'lite'));
+  if(hidden)a.append(btn('Restore job',()=>decide(j,r.submitted?'Applied':r.has_packet||r.job?.draft_subject?'Draft':'New'),'lite'));
   else{
-    a.append(box('action',direct,r?.submitted?btn('Status',()=>track(j)):btn(r?.status==='Maybe'?'Saved ✓':'Maybe',()=>decide(j,'Maybe')),btn('No',()=>decide(j,'No'))));
-    a.append(btn(r?.has_packet?'Review draft':'Prepare application',()=>prepare(j,!!r?.has_packet),'lite'))
+    a.append(box('action',direct,r?.job?.draft_subject?btn('Status',()=>track(j)):btn(r?.status==='Maybe'?'Saved ✓':'Maybe',()=>decide(j,'Maybe')),btn('No',()=>decide(j,'No'))));
+    if(!r?.job?.draft_subject)a.append(btn(r?.has_packet?'Review draft':'Prepare application',()=>prepare(j,!!r?.has_packet),'lite'))
   }
   return a
 }
@@ -296,8 +353,14 @@ function showPacket(j,p){
     detail('More answers',...(owner?.answers||[]).map(a=>btn(a.question,()=>copy(a.answer)))),
     btn('Regenerate from current profile',()=>prepare(j,false)),btn('Update status',()=>track(j),'lite'))
 }
+function followUp(j){
+  const text='Hi, I’m following up on my application for the '+j.title+' position at '+j.company+'. I’m available to interview and can travel for work. Is the position still open, and what would the next step be? Thank you.';
+  modal('Follow up',el('p',text),btn('Copy message',()=>copy(text),'primary'),el('p','Review before sending. New Life does not send this message.','dim'))
+}
 function question(j){
-  const text='Hi, I’m interested in the '+j.title+' role at '+j.company+'. Is it still open? Can you confirm the starting pay, guaranteed weekly hours, earliest start and first payday? Is a room available from day one? What would I pay before my first check, including deposits, rent and utilities? Can rent come out of payroll, and is truck parking available?';
+  const text='Hi, I’m interested in the '+j.title+' role at '+j.company+'. Is it still open? Can you confirm the starting pay, guaranteed weekly hours, earliest start and first payday? '+(j.lodging_mode?
+   'Do you book and pay for lodging from the first night, including weekends and gaps between projects? Would I need a card or deposit? How are travel time, fuel, truck parking and meals covered?':
+   'Is a room available from day one? What would I pay before my first check, including deposits, rent and utilities? Can rent come out of payroll, and is truck parking available?');
   modal('Ask before committing',el('p',text),btn('Copy questions',()=>copy(text),'primary'),link('Employer ↗',j.url))
 }
 function download(name,text,type='text/plain'){
@@ -389,7 +452,7 @@ $('hidden').onclick=()=>{hidden=!hidden;render()};
 category.onchange=region.onchange=render;
 region.onchange=()=>{
   const inRegion=report.jobs.filter(j=>!region.value||j.region===region.value);
-  if(!inRegion.some(j=>j.group===category.value))category.value=inRegion[0]?.group||'matches';render()
+  if(!inRegion.some(j=>inGroup(j,category.value)))category.value=inRegion[0]?.group||'matches';render()
 };
 load();workspace().catch(()=>{owner=null;render()});
 setInterval(()=>{if(!document.hidden&&!$('modal').open)load()},180000);
