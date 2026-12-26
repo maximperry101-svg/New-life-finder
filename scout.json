@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "as_of": "2026-12-26T07:03:45Z",
+  "regions": [
+    "MW",
+    "TX",
+    "SE",
+    "NE",
+    "RM",
+    "PAC",
+    "AK"
+  ],
+  "jobs": [
+    {
+      "state": "check",
+      "checked": "2026-12-26",
+      "source": "https://jobs.vailresortscareers.com/vail/job/Vail-Lead-Building-Maintenance-Arrabelle-CO-81657/1405894600/",
+      "housing_url": "https://jobs.vailresortscareers.com/vail/job/Vail-Lead-Building-Maintenance-Arrabelle-CO-81657/1405894600/",
+      "id": "vail-arrabelle-515280",
+      "region": "RM",
+      "title": "Lead Building Maintenance",
+      "employer": "Vail Resorts · The Arrabelle",
+      "location": "Vail, CO",
+      "url": "https://jobs.vailresortscareers.com/vail/job/Vail-Lead-Building-Maintenance-Arrabelle-CO-81657/1405894600/",
+      "pay": [
+        23,
+        30.61
+      ],
+      "housing": "Housing advertised. Confirm rate, fees and availability.",
+      "terms": "Year-round. Full-time hours available. Posted Nov 28 with a rolling window of up to 90 days, subject to early closure.",
+      "requirements": "Colorado driver’s license required. Check timing and GED acceptance before applying. Three to four years of equivalent experience, a year supervising, mechanical and plumbing knowledge and Office skills.",
+      "specialty": true,
+      "permanent": true,
+      "full_time": true
+    },
+    {
+      "state": "check",
+      "checked": "2026-12-26",
+      "source": "https://careers.aramark.com/job/housekeeping-coordinator/mobeetie-tx/684153/",
+      "housing_url": "https://careers.aramark.com/job/housekeeping-coordinator/mobeetie-tx/684153/",
+      "id": "aramark-caprock-684153",
+      "region": "TX",
+      "title": "Housekeeping Coordinator",
+      "employer": "Aramark Nexus · Caprock",
+      "location": "Mobeetie, TX",
+      "url": "https://careers.aramark.com/job/housekeeping-coordinator/mobeetie-tx/684153/",
+      "pay": [
+        24,
+        24
+      ],
+      "rent": [
+        0,
+        0,
+        "month"
+      ],
+      "housing": "Eligible staff receive a free private room and three meals daily. Verify eligibility and room date first.",
+      "terms": "Full-time coordination and scheduling. Listed in the hourly and seasonal category. Ask about duration and hours.",
+      "requirements": "Proficiency in Excel, Outlook and Word plus scheduling, reporting and room inspections. Hotel systems experience preferred.",
+      "specialty": true,
+      "full_time": true
+    },
+    {
+      "state": "check",
+      "checked": "2026-12-26",
+      "source": "https://www.golden-eagle.com/contact-us/employment/",
+      "housing_url": "https://www.golden-eagle.com/contact-us/employment/",
+      "id": "golden-eagle-housekeeping",
+      "region": "MW",
+      "title": "Housekeeping and Front Desk",
+      "employer": "Golden Eagle Lodge",
+      "location": "Grand Marais, MN",
+      "url": "https://www.golden-eagle.com/contact-us/employment/online-application/",
+      "pay": null,
+      "rent": [
+        5,
+        5,
+        "day"
+      ],
+      "housing": "Staff house for $5 per day, utilities and internet included. Confirm availability.",
+      "terms": "Employer lists the role and describes five typical eight-hour shifts per week. Verify winter vacancy, wage, first shift and housing before travel.",
+      "requirements": "Must bring a vehicle. Three work references and a pre-offer background check."
+    }
+  ]
+}
