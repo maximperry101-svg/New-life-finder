@@ -136,3 +136,10 @@ class Finder(unittest.TestCase):
         main.state["regional"]["as_of"]=TS
         main.state["postings"]={identity(row):(datetime.now(timezone.utc),"recheck")}
         self.assertEqual(main.opportunities()["jobs"][0]["group"],"check")
+    def test_rolling_application_window(self):
+        from verification import evidence
+        row={**ROW,"id":"vail-123456","url":"https://jobs.vailresortscareers.com/vail/job/Facilities-Maintenance/1234567890/"}
+        body="Facilities Maintenance · Apply now · 123456 · $20.00 - $23.00 per hour · Housing Avail<span>ability:</span> Yes. Accepting applications until the position is filled."
+        self.assertEqual(evidence(row,body),"posting found")
+        self.assertEqual(evidence(row,body+" This position is filled."),"recheck")
+        self.assertEqual(evidence(row,body.replace("Yes","No")),"unknown")

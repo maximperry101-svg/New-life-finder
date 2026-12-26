@@ -9,6 +9,7 @@ import httpx
 ARAMARK="https://careers.aramark.com/job/"
 VAIL="https://jobs.vailresortscareers.com/"
 STOP=re.compile(r"no longer (?:available|accepting applications|open)|(?:job|position|requisition) (?:has been|is) (?:filled|closed|expired)|posting has expired|job you are looking for is no longer",re.I)
+ROLLING=re.compile(r"\b(?:until|before|if|once) (?:the |this )?(?:position|job|requisition) (?:has been|is) (?:filled|closed)\b",re.I)
 
 
 def target(url):
@@ -27,7 +28,7 @@ def evidence(j,markup):
     if not site:return "unknown"
     raw=re.sub(r"<(script|style)\b[^>]*>.*?</\1>"," ",markup,flags=re.I|re.S)
     text=" ".join(html.unescape(re.sub(r"<[^>]+>"," ",raw)).lower().split())
-    if STOP.search(text):return "recheck"
+    if STOP.search(ROLLING.sub(" ",text)):return "recheck"
     if "apply now" not in text:return "unknown"
     if not all(w in text for w in re.findall(r"[a-z]{3,}",j["title"].lower())):return "unknown"
     if site==ARAMARK:
@@ -38,7 +39,7 @@ def evidence(j,markup):
     if site==VAIL:
         req=j.get("id","").split("-")[-1]
         if not re.fullmatch(r"\d{5,8}",req) or req not in text:return "unknown"
-        if not re.search(r"housing availability:?\s*yes\b",text):return "unknown"
+        if not re.search(r"housing avail\s*ability\s*:?\s*yes\b",text):return "unknown"
     pay=j.get("pay")
     if not isinstance(pay,list) or len(pay)!=2:return "unknown"
     rates={float(x) for x in re.findall(r"\$\s*(\d{1,3}(?:\.\d{1,2})?)(?![\d.,])",text)}
