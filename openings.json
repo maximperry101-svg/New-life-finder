@@ -269,6 +269,102 @@
       "housing": "Eligible for affordable staff housing; rate unknown.",
       "terms": "Winter seasonal; full-time or part-time. Posted December 15; direct page access could not be confirmed.",
       "requirements": "GED or diploma; one year relevant experience preferred."
+    },
+    {
+      "id": "aramark-caprock-686395",
+      "region": "TX",
+      "title": "Housekeeper",
+      "employer": "Aramark Nexus · Caprock",
+      "location": "Mobeetie, TX",
+      "url": "https://careers.aramark.com/job/housekeeper-caprock-aramark-nexus/mobeetie-tx/686395/",
+      "source": "https://careers.aramark.com/job/housekeeper-caprock-aramark-nexus/mobeetie-tx/686395/",
+      "checked": "2026-12-26",
+      "state": "listed",
+      "pay": [
+        18,
+        18
+      ],
+      "housing": "Free private room with bathroom plus three meals daily while employed. Room retained on scheduled days off. No pets or visitors.",
+      "terms": "Clean rooms and shared areas. Employer category is hourly and seasonal. Confirm assignment length, start date, shift and first check.",
+      "requirements": "Cleaning experience preferred. Physical cleaning, including standing and lifting. Follow safety procedures.",
+      "rent": [
+        0,
+        0,
+        "month"
+      ],
+      "housing_url": "https://careers.aramark.com/job/housekeeper-caprock-aramark-nexus/mobeetie-tx/686395/"
+    },
+    {
+      "id": "aramark-caprock-686523",
+      "region": "TX",
+      "title": "Dining Room Attendant",
+      "employer": "Aramark Nexus · Caprock",
+      "location": "Mobeetie, TX",
+      "url": "https://careers.aramark.com/job/dining-room-attendant-aramark-nexus-caprock-workforce-community/pampa-tx/686523/",
+      "source": "https://careers.aramark.com/job/dining-room-attendant-aramark-nexus-caprock-workforce-community/pampa-tx/686523/",
+      "checked": "2026-12-26",
+      "state": "listed",
+      "pay": [
+        18,
+        18
+      ],
+      "housing": "Free furnished private room with bathroom and three meals a day for staff living on-site. No pets or visitors.",
+      "terms": "Meal service, stocking and cleaning at Caprock near Pampa. Listed as hourly and seasonal. Confirm assignment length and hours.",
+      "requirements": "Read and follow instructions, handle a fast pace and physical duties. Food service certificate if needed.",
+      "rent": [
+        0,
+        0,
+        "month"
+      ],
+      "housing_url": "https://careers.aramark.com/job/dining-room-attendant-aramark-nexus-caprock-workforce-community/pampa-tx/686523/"
+    },
+    {
+      "id": "aramark-caprock-690896",
+      "region": "TX",
+      "title": "Barista",
+      "employer": "Aramark Nexus · Caprock",
+      "location": "Mobeetie, TX",
+      "url": "https://careers.aramark.com/job/barista-aramark-nexus-caprock/pampa-tx/690896/",
+      "source": "https://careers.aramark.com/job/barista-aramark-nexus-caprock/pampa-tx/690896/",
+      "checked": "2026-12-26",
+      "state": "listed",
+      "pay": [
+        19,
+        19
+      ],
+      "housing": "On-site lodging and meals at no charge. Room type and timing not stated.",
+      "terms": "Coffee shop at the Caprock campus near Mobeetie. Confirm work dates, hours, shift and first check.",
+      "requirements": "Coffee or cashier experience preferred. Learn recipes, use a register and work flexible hours including weekends.",
+      "rent": [
+        0,
+        0,
+        "month"
+      ],
+      "housing_url": "https://careers.aramark.com/job/barista-aramark-nexus-caprock/pampa-tx/690896/"
+    },
+    {
+      "id": "aramark-caprock-690004",
+      "region": "TX",
+      "title": "Host / Hostess",
+      "employer": "Aramark Nexus · Caprock",
+      "location": "Mobeetie, TX",
+      "url": "https://careers.aramark.com/job/host-hostess-aramark-nexus-caprock/pampa-tx/690004/",
+      "source": "https://careers.aramark.com/job/host-hostess-aramark-nexus-caprock/pampa-tx/690004/",
+      "checked": "2026-12-26",
+      "state": "listed",
+      "pay": [
+        18,
+        18
+      ],
+      "housing": "On-site room and meals at no charge. Confirm room type and move-in timing.",
+      "terms": "Greet guests, manage seating and clean dining areas at Caprock. Confirm length of employment and start date.",
+      "requirements": "Prior food service preferred, not mandatory. Flexible shifts, physical duties and ability to obtain any required food safety credential.",
+      "rent": [
+        0,
+        0,
+        "month"
+      ],
+      "housing_url": "https://careers.aramark.com/job/host-hostess-aramark-nexus-caprock/pampa-tx/690004/"
     }
   ]
 }
