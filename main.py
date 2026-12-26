@@ -36,7 +36,7 @@ def home():
     return """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Life</title><style>
 body{font:16px system-ui;background:#101827;color:#edf2f7;margin:0;padding:20px;max-width:760px;margin:auto}section{background:#1e293b;padding:18px;border-radius:12px;margin:16px 0}input,textarea,button,select{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;font:inherit;border-radius:8px;border:1px solid #64748b}button{background:#a7f3d0;color:#10251d;font-weight:bold}textarea{min-height:100px}pre{white-space:pre-wrap}a{color:#a7f3d0}
 </style></head><body><h1>New Life</h1><p>Find, evaluate, prepare and track applications. No paid AI calls.</p>
-<section><h2>1. Find and evaluate</h2><a href="https://www.coolworks.com/jobs-with-housing" target="_blank" rel="noopener">Browse jobs with housing</a><p>Paste a listing below.</p>
+<section><h2>Automated opportunities</h2><p>Employer feeds refresh every six hours. Housing and costs require verification.</p><button onclick="loadOpportunities()">Refresh display</button><div id="opportunities"></div></section><section><h2>1. Find and evaluate</h2><a href="https://www.coolworks.com/jobs-with-housing" target="_blank" rel="noopener">Browse jobs with housing</a><p>Paste a listing below.</p>
 <input id="title" placeholder="Job title"><input id="company" placeholder="Employer"><input id="location" placeholder="Location"><input id="pay" placeholder="Pay"><input id="url" placeholder="Employer application URL"><textarea id="description" placeholder="Job description and housing details"></textarea><button onclick="evaluateJob()">Evaluate job</button><pre id="result"></pre></section>
 <section><h2>2. Prepare application</h2><input id="name" placeholder="Your name"><textarea id="summary" placeholder="Your experience and qualifications"></textarea><button onclick="letter()">Generate cover letter</button><textarea id="draft" placeholder="Cover letter"></textarea><button onclick="copyLetter()">Copy letter</button></section>
 <section><h2>3. Track applications</h2><select id="status"><option>Saved</option><option>Applied</option><option>Interview</option><option>Rejected</option><option>Offer</option></select><button onclick="saveJob()">Save / update job</button><div id="tracked"></div><button onclick="exportJobs()">Export backup</button><p>Records stay in this browser. No automatic submissions.</p></section>
@@ -48,5 +48,59 @@ async function copyLetter(){try{await navigator.clipboard.writeText(el('draft').
 function records(){try{return JSON.parse(localStorage.getItem('newlife.jobs')||'[]')}catch(e){return []}}
 function saveJob(){const j=job();if(!j.title||!j.company){alert('Enter title and employer');return}const a=records(),key=(j.title+'|'+j.company+'|'+j.location).toLowerCase();const i=a.findIndex(x=>x.key===key);const row={...j,key,status:el('status').value,date:new Date().toISOString()};if(i<0)a.push(row);else a[i]=row;localStorage.setItem('newlife.jobs',JSON.stringify(a));render()}
 function render(){el('tracked').replaceChildren();for(const j of records()){const b=document.createElement('button');b.textContent=j.title+' — '+j.company+' | '+j.status;b.onclick=()=>{for(const k of ['title','company','location','pay','url','description','status'])el(k).value=j[k]||'';window.scrollTo(0,0)};el('tracked').append(b)}}
+async function loadOpportunities(){const box=el('opportunities');try{const r=await fetch('/api/opportunities');const data=await r.json();box.replaceChildren();const info=document.createElement('p');info.textContent='Last scan: '+(data.updated||'starting')+' | '+data.jobs.length+' listings | '+data.errors.length+' source errors';box.append(info);for(const j of data.jobs.slice(0,50)){const b=document.createElement('button');b.textContent=j.score+' / 100 | '+j.title+' — '+j.location+(j.housing_signal?' | housing mentioned':'');b.onclick=()=>{for(const k of ['title','company','location','pay','url','description'])el(k).value=j[k]||'';el('title').scrollIntoView()};box.append(b)}}catch(e){box.textContent='Feed unavailable'}}loadOpportunities();
 function exportJobs(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}));a.download='new-life-jobs.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}render();
 </script></body></html>"""
+
+import os, json, threading, time, re, html
+from urllib.request import urlopen, Request
+from datetime import datetime, timezone
+
+# Public employer ATS feeds; configurable without code changes.
+BOARDS = os.getenv("GREENHOUSE_BOARDS", "alterramountaincompany,under-canvas").split(",")
+_snapshot = {"jobs": [], "errors": [], "updated": None}
+_lock = threading.Lock()
+
+def rank_listing(j):
+    t = (j["title"]+" "+j["description"]).lower()
+    housing = 30 if re.search(r"employee housing|staff housing|housing provided|housing available|on.site housing",t) else 0
+    fit = 25 if re.search(r"maintenance|painter|painting|facilities|grounds|construction",t) else 12
+    earnings = 10 if re.search(r"\$\s*\d+",t) else 0
+    speed = 15 if re.search(r"immediate|start immediately|urgent",t) else 5
+    stability = 10 if re.search(r"year.round|permanent",t) else 3
+    return {"score":housing+fit+earnings+speed+stability,"housing_signal":bool(housing),"arrival_cost":"unverified","breakdown":{"housing":housing,"fit":fit,"earnings":earnings,"speed":speed,"stability":stability}}
+
+def refresh_jobs():
+    if not _lock.acquire(blocking=False): return
+    try:
+        jobs, errors, seen = [], [], set()
+        for board in BOARDS:
+            board=board.strip()
+            if not re.fullmatch(r"[a-zA-Z0-9_-]+",board): continue
+            try:
+                endpoint="https://boards-api.greenhouse.io/v1/boards/"+board+"/jobs?content=true"
+                with urlopen(Request(endpoint,headers={"User-Agent":"NewLifeFinder/3"}),timeout=20) as response:
+                    data=json.load(response)
+                for row in data.get("jobs",[]):
+                    url=row.get("absolute_url","")
+                    if not url.startswith("https://") or url in seen: continue
+                    seen.add(url)
+                    j={"title":row.get("title",""),"company":board,"location":row.get("location",{}).get("name",""),"description":html.unescape(re.sub(r"<[^>]+>"," ",html.unescape(row.get("content") or "")))[:16000],"pay":"","url":url}
+                    j.update(rank_listing(j))
+                    jobs.append(j)
+            except Exception as e: errors.append(board+": "+str(e))
+        _snapshot.update(jobs=sorted(jobs,key=lambda j:j["score"],reverse=True),errors=errors,updated=datetime.now(timezone.utc).isoformat())
+    finally: _lock.release()
+
+def scout_loop():
+    while True:
+        refresh_jobs()
+        time.sleep(21600)
+
+@app.on_event("startup")
+def start_scout():
+    threading.Thread(target=scout_loop,daemon=True).start()
+
+@app.get("/api/opportunities")
+def opportunities():
+    return dict(_snapshot)
