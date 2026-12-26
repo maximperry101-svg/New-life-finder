@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T14:58:09.144Z",
+  "as_of": "2026-12-26T17:03:39.263Z",
   "regions": [
     "MW",
     "TX",
@@ -12,29 +12,23 @@
   ],
   "jobs": [
     {
-      "id": "aramark-caprock-690919",
+      "id": "aramark-caprock-686572",
       "region": "TX",
-      "title": "Retail Sales Stocker",
+      "title": "Warehouse Worker",
       "employer": "Aramark Nexus · Caprock",
-      "location": "Mobeetie, TX",
-      "url": "https://careers.aramark.com/job/retail-sales-stocker-aramark-nexus/pampa-tx/690919/",
-      "source": "https://careers.aramark.com/job/retail-sales-stocker-aramark-nexus/pampa-tx/690919/",
+      "location": "Pampa, TX area",
+      "url": "https://careers.aramark.com/job/warehouse-worker-aramark-nexus-caprock/pampa-tx/686572/",
+      "source": "https://careers.aramark.com/job/warehouse-worker-aramark-nexus-caprock/pampa-tx/686572/",
       "checked": "2026-12-26",
-      "state": "listed",
+      "state": "check",
       "pay": [
-        18,
-        18
+        21,
+        21
       ],
-      "housing": "Free on-site lodging and meals.",
-      "terms": "Hourly seasonal retail inventory and stocking; start date and hours not stated.",
-      "requirements": "Inventory organization, customer service and physical stocking duties.",
-      "permanent": false,
-      "rent": [
-        0,
-        0,
-        "month"
-      ],
-      "housing_url": "https://careers.aramark.com/job/retail-sales-stocker-aramark-nexus/pampa-tx/690919/"
+      "housing": "Free room and board advertised.",
+      "terms": "Hourly seasonal warehouse operations; direct page could not be reopened.",
+      "requirements": "Receiving, inventory, order preparation and quality control.",
+      "permanent": false
     }
   ]
 }
