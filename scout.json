@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T17:03:39.263Z",
+  "as_of": "2026-12-26T19:02:47.727Z",
   "regions": [
     "MW",
     "TX",
@@ -12,23 +12,44 @@
   ],
   "jobs": [
     {
-      "id": "aramark-caprock-686572",
-      "region": "TX",
-      "title": "Warehouse Worker",
-      "employer": "Aramark Nexus · Caprock",
-      "location": "Pampa, TX area",
-      "url": "https://careers.aramark.com/job/warehouse-worker-aramark-nexus-caprock/pampa-tx/686572/",
-      "source": "https://careers.aramark.com/job/warehouse-worker-aramark-nexus-caprock/pampa-tx/686572/",
+      "id": "powdr-jr6678",
+      "region": "PAC",
+      "title": "Indoor Operations Crew Member",
+      "employer": "POWDR",
+      "location": "Truckee, CA",
+      "url": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Truckee-CA-Woodward-TahoeBoreal/Soda-Springs-Indoor-Operations-Crew-Member---Housing-Available_JR6678",
+      "source": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Truckee-CA-Woodward-TahoeBoreal/Soda-Springs-Indoor-Operations-Crew-Member---Housing-Available_JR6678",
       "checked": "2026-12-26",
       "state": "check",
       "pay": [
-        21,
-        21
+        18,
+        18
       ],
-      "housing": "Free room and board advertised.",
-      "terms": "Hourly seasonal warehouse operations; direct page could not be reopened.",
-      "requirements": "Receiving, inventory, order preparation and quality control.",
-      "permanent": false
+      "housing": "Employee housing advertised starting at $325/month; availability and upper rate unknown.",
+      "terms": "Seasonal full-time or part-time; employer ATS indexed, live application availability unconfirmed. Posted 30+ days ago.",
+      "requirements": "Guest services, rentals or retail; no experience required.",
+      "permanent": false,
+      "training": true
+    },
+    {
+      "id": "powdr-jr6679",
+      "region": "PAC",
+      "title": "Mountain Operations Crew Member",
+      "employer": "POWDR",
+      "location": "Truckee, CA",
+      "url": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Soda-Springs-Mountain-Operations-Crew-Member---Housing-Available_JR6679",
+      "source": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Soda-Springs-Mountain-Operations-Crew-Member---Housing-Available_JR6679",
+      "checked": "2026-12-26",
+      "state": "check",
+      "pay": [
+        18,
+        18
+      ],
+      "housing": "Employee housing advertised starting at $325/month; availability and upper rate unknown.",
+      "terms": "Seasonal full-time or part-time; employer ATS indexed, live application availability unconfirmed. Posted 30+ days ago.",
+      "requirements": "Outdoor operations, guest service, lifting up to 50 lb; no experience required.",
+      "permanent": false,
+      "training": true
     }
   ]
 }
