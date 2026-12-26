@@ -48,7 +48,7 @@ async function copyLetter(){try{await navigator.clipboard.writeText(el('draft').
 function records(){try{return JSON.parse(localStorage.getItem('newlife.jobs')||'[]')}catch(e){return []}}
 function saveJob(){const j=job();if(!j.title||!j.company){alert('Enter title and employer');return}const a=records(),key=(j.title+'|'+j.company+'|'+j.location).toLowerCase();const i=a.findIndex(x=>x.key===key);const row={...j,key,status:el('status').value,date:new Date().toISOString()};if(i<0)a.push(row);else a[i]=row;localStorage.setItem('newlife.jobs',JSON.stringify(a));render()}
 function render(){el('tracked').replaceChildren();for(const j of records()){const b=document.createElement('button');b.textContent=j.title+' — '+j.company+' | '+j.status;b.onclick=()=>{for(const k of ['title','company','location','pay','url','description','status'])el(k).value=j[k]||'';window.scrollTo(0,0)};el('tracked').append(b)}}
-async function loadOpportunities(){const box=el('opportunities');try{const r=await fetch('/api/opportunities');const data=await r.json();box.replaceChildren();const info=document.createElement('p');info.textContent='Last scan: '+(data.updated||'starting')+' | '+data.jobs.length+' listings | '+data.errors.length+' source errors';box.append(info);if(data.errors.length){const p=document.createElement('p');p.textContent=data.errors.join(' | ');box.append(p)}for(const j of data.jobs.slice(0,50)){const b=document.createElement('button');b.textContent=j.score+' / 100 | '+j.title+' — '+j.location+(j.housing_signal?' | housing mentioned':'');b.onclick=()=>{for(const k of ['title','company','location','pay','url','description'])el(k).value=j[k]||'';el('title').scrollIntoView()};box.append(b)}}catch(e){box.textContent='Feed unavailable'}}loadOpportunities();
+async function loadOpportunities(){const box=el('opportunities');try{const r=await fetch('/api/opportunities');const data=await r.json();box.replaceChildren();const info=document.createElement('p');info.textContent='Last scan: '+(data.updated||'starting')+' | '+data.jobs.length+' listings | '+data.errors.length+' source errors';box.append(info);const coverage=document.createElement('p');coverage.textContent=Object.entries(data.regions||{}).map(([k,v])=>k+': '+v).join(' | ');box.append(coverage);if(data.errors.length){const p=document.createElement('p');p.textContent=data.errors.join(' | ');box.append(p)}for(const j of data.jobs.slice(0,50)){const b=document.createElement('button');b.textContent=j.score+' / 100 | '+j.title+' — '+j.location+(j.housing_signal?' | housing mentioned':'');b.onclick=()=>{for(const k of ['title','company','location','pay','url','description'])el(k).value=j[k]||'';el('title').scrollIntoView()};box.append(b)}}catch(e){box.textContent='Feed unavailable'}}loadOpportunities();
 function exportJobs(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records(),null,2)],{type:'application/json'}));a.download='new-life-jobs.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}render();
 </script></body></html>"""
 
@@ -89,6 +89,13 @@ def refresh_jobs():
                     j.update(rank_listing(j))
                     jobs.append(j)
             except Exception as e: errors.append(board+": "+str(e))
+        for j in scout_rows(errors):
+            if j["url"] not in seen:
+                seen.add(j["url"])
+                j.update(rank_listing(j))
+                jobs.append(j)
+        for j in jobs:
+            j["region"]=region_for(j["location"])
         if jobs or not errors:
             _snapshot.update(jobs=sorted(jobs,key=lambda j:j["score"],reverse=True),errors=errors,updated=datetime.now(timezone.utc).isoformat())
         else:
@@ -106,7 +113,9 @@ def start_scout():
 
 @app.get("/api/opportunities")
 def opportunities():
-    return dict(_snapshot)
+    result=dict(_snapshot)
+    result['regions']={r:sum(j.get('region')==r for j in result['jobs']) for r in list(REGIONS)+['Unclassified']}
+    return result
 +total.toFixed(2)+' | '+(total<=1000?'Within budget; verify employer terms.':'Over budget by const j=job();el('draft').value=['Dear Hiring Team,','','I am applying for the '+j.title+' position at '+j.company+(j.location?' in '+j.location:'')+'.',el('summary').value,'','I am interested in relocation, employer-provided housing and paid training where available. Thank you for your consideration.','','Sincerely,',el('name').value].join('\\n')}
 async function copyLetter(){try{await navigator.clipboard.writeText(el('draft').value)}catch(e){el('draft').select();document.execCommand('copy')}}
 function records(){try{return JSON.parse(localStorage.getItem('newlife.jobs')||'[]')}catch(e){return []}}
@@ -235,3 +244,34 @@ def start_scout():
 @app.get("/api/opportunities")
 def opportunities():
     return dict(_snapshot)
+
+# Optional public JSON feeds from regional scouts. Only job listing data is accepted.
+SCOUT_FEEDS = os.getenv("SCOUT_FEEDS","").split(",")
+REGIONS = {
+"Midwest/Great Lakes":"IL IN IA KS MI MN MO NE ND OH SD WI",
+"Texas/Gulf":"TX LA MS AL",
+"Southeast/Florida":"FL GA SC NC TN KY AR",
+"Northeast/Mid-Atlantic":"ME NH VT MA RI CT NY NJ PA DE MD DC VA WV",
+"Rockies/Southwest":"CO UT WY MT ID AZ NM NV OK",
+"Pacific/Northwest":"CA OR WA",
+"Alaska/Hawaii":"AK HI"}
+def region_for(location):
+    match=re.search(r",\s*([A-Z]{2})(?:\b|$)",location)
+    if match:
+        for region, states in REGIONS.items():
+            if match.group(1) in states.split(): return region
+    return "Unclassified"
+
+def scout_rows(errors):
+    for endpoint in SCOUT_FEEDS:
+        endpoint=endpoint.strip()
+        if not endpoint.startswith("https://"): continue
+        try:
+            with urlopen(Request(endpoint,headers={"User-Agent":"NewLifeFinder/3"}),timeout=20) as response:
+                payload=json.loads(response.read(5000000))
+            rows=payload if isinstance(payload,list) else payload.get("jobs",payload.get("opportunities",[]))
+            for row in rows:
+                if not isinstance(row,dict): continue
+                j={k:str(row.get(k) or "")[:16000] for k in ("title","company","location","description","pay","url")}
+                if j["title"] and j["url"].startswith("https://"): yield j
+        except Exception as e: errors.append("Regional feed: "+type(e).__name__)
