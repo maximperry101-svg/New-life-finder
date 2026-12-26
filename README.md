@@ -5,11 +5,17 @@ and the Company's /new-life route return here. Keep this origin when using brows
 
 ## Data flow
 
-The two-hour regional scout and the daily financial review update only
-[regional-feed/openings.json](https://github.com/maximperry101-svg/New-life-finder/blob/regional-feed/openings.json).
-This public file contains employer details only. The company worker checks it every ten minutes
+The two-hour regional scout updates scout.json and the daily financial reviewer updates
+review.json. Both live beside the baseline openings.json on the
+[regional-feed branch](https://github.com/maximperry101-svg/New-life-finder/tree/regional-feed).
+Only changes and freshly checked records appear in each new report. The Company stores
+the combined result, with timestamps per job. Each public file contains employer details only. The company worker checks it every ten minutes
 and keeps its last valid snapshot on the volume. Finder refreshes from the company every three minutes,
-falls back to the direct public report and keeps stale rows under Verify first.
+falls back to the baseline and keeps stale rows under Verify first.
+Every four hours, selected Aramark and Vail pages are checked for a matching requisition,
+title, Apply button, posted wage and housing language. A fresh match can stay ranked through
+a scout delay, but the regional timestamp stays unchanged. A positive page check never
+overrides a deadline, the seven-day record limit or a missing qualification.
 A report is stale after five hours. Coverage counts areas searched, separately from the number of usable leads.
 Jobicy and Remotive are credited under Remote leads. The employer feed defaults to Olympus Property, Comstock, Waypoint, Ackermann Group, Berkshire Group, Weinstein Properties and Paragon Properties. Override with comma-separated GREENHOUSE_BOARDS
 and SCOUT_FEEDS add validated employer board handles and trusted public JSON job feeds.

@@ -112,3 +112,27 @@ class Finder(unittest.TestCase):
             asyncio.run(main.refresh())
             self.assertEqual(main.opportunities()["regional_received"],1)
             self.assertIn("Showing the last good report",main.opportunities()["errors"])
+    def test_public_posting_identification(self):
+        from verification import target,evidence
+        row={**ROW,"id":"aramark-123456","url":"https://careers.aramark.com/job/maintenance/lodge-ut/123456/","rent":[0,0,"month"]}
+        page="123456 Apply <span>Now</span> Facilities Maintenance $20.00/hr to $23/hr Free room &amp; board and meals"
+        self.assertEqual(evidence(row,page),"posting found")
+        self.assertEqual(evidence(row,page.replace("123456","123455")),"unknown")
+        self.assertEqual(evidence(row,page.replace("23","24")),"unknown")
+        self.assertEqual(evidence(row,page+" position has been filled"),"recheck")
+        self.assertFalse(target("https://careers.aramark.com/job/other/job/123456/?access=1"))
+        self.assertFalse(target("https://example.com/job/other/job/123456/"))
+        self.assertFalse(target("https://careers.aramark.com/job/../other/123456/"))
+    def test_stale_report_rechecks_individual_postings(self):
+        from verification import identity
+        row={**ROW,"id":"vail-123456"}
+        main.state["regional"]["jobs"]=[row]
+        main.state["regional"]["as_of"]=(datetime.now(timezone.utc)-timedelta(hours=6)).isoformat()
+        for result,age_h,group in [("posting found",1,"matches"),("recheck",1,"check"),("posting found",6,"check")]:
+            main.state["postings"]={identity(row):(datetime.now(timezone.utc)-timedelta(hours=age_h),result)}
+            report=main.opportunities()
+            self.assertTrue(report["stale"])
+            self.assertEqual(report["jobs"][0]["group"],group)
+        main.state["regional"]["as_of"]=TS
+        main.state["postings"]={identity(row):(datetime.now(timezone.utc),"recheck")}
+        self.assertEqual(main.opportunities()["jobs"][0]["group"],"check")

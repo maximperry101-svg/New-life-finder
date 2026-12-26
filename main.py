@@ -15,6 +15,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
+from verification import check_postings, identity
 from match import combine, normalize, gate, NAMES, safe_url, LOCAL
 
 BASE = Path(__file__).parent
@@ -29,7 +30,7 @@ EMPLOYERS={"olympusproperty":"Olympus Property","comstock":"Comstock","wms":"Way
 BOARDS = [s.strip() for s in os.getenv("GREENHOUSE_BOARDS",",".join(EMPLOYERS)).split(",") if re.fullmatch(r"[a-zA-Z0-9_-]+",s.strip())]
 EXTRAS = [s.strip() for s in os.getenv("SCOUT_FEEDS","").split(",") if safe_url(s.strip()) and "autonomous-company-" not in s]
 state = {"regional":None, "remote":[], "sources":[], "extras":{}, "errors":[], "extra_errors":[],
-         "filler_checked":None,"synced_at":None,"engine":"starting","via":"starting","last_attempt":None}
+         "postings":{}, "filler_checked":None,"synced_at":None,"engine":"starting","via":"starting","last_attempt":None}
 
 
 def now():
@@ -110,6 +111,14 @@ async def refresh_extras():
     state["extra_errors"]=failures
 
 
+async def verify():
+    if not state["regional"]:
+        for _ in range(30):
+            await asyncio.sleep(1)
+            if state["regional"]:break
+    await check_postings(state)
+
+
 async def loop(fn,period):
     while True:
         try:await fn()
@@ -119,7 +128,7 @@ async def loop(fn,period):
 
 @asynccontextmanager
 async def lifespan(app):
-    tasks=[asyncio.create_task(loop(refresh,180)),asyncio.create_task(loop(refresh_extras,21600))]
+    tasks=[asyncio.create_task(loop(refresh,180)),asyncio.create_task(loop(refresh_extras,21600)),asyncio.create_task(loop(verify,600))]
     yield
     for t in tasks:t.cancel()
     await asyncio.gather(*tasks,return_exceptions=True)
@@ -189,12 +198,26 @@ def opportunities():
         if src.get("last_result")=="error":errors.append(str(src["source"])+" sync failed")
     if stale and feed:errors.append("Scout report is over 5 hours old")
     if feed and len(coverage)<7:errors.append("Partial regional coverage")
-    if stale or s["engine"]=="paused":
-        for j in jobs:
-            if j["origin"]=="scout" and j["group"]=="matches":
-                j.update(group="check",tier="Recheck")
+    checked=0
+    entries={j["id"]:j for j in feed.get("jobs",[]) if isinstance(j.get("id"),str)}
+    for j in jobs:
+        if j["origin"]!="scout":continue
+        entry=entries.get(j["id"]) if isinstance(j.get("id"),str) else None
+        result=s["postings"].get(identity(entry)) if entry else None
+        found=False
+        recheck=False
+        if result and (now()-result[0]).total_seconds()<=5*3600:
+            found=result[1]=="posting found"
+            recheck=result[1]=="recheck"
+            if found:
+                checked+=1
+                j["posting_seen"]=result[0].isoformat()
+            if recheck:
+                j["missing"]=["Recheck employer link",*j.get("missing",[])]
+        if j["group"]=="matches" and (s["engine"]=="paused" or recheck or (stale and not found)):
+            j.update(group="check",tier="Recheck")
     regions={k:sum(j["region"]==k and not j["remote"] for j in jobs) for k in NAMES.values()}
-    return {"jobs":jobs,"regions":regions,"coverage":coverage,"stale":stale,"updated":feed.get("as_of"),
+    return {"jobs":jobs,"postings_found":checked,"regions":regions,"coverage":coverage,"stale":stale,"updated":feed.get("as_of"),
         "sources":s["sources"],"synced_at":s["synced_at"],"checked":s["last_attempt"],"via":s["via"],
         "filler_checked":s["filler_checked"],"engine":s["engine"],"errors":errors,"rejected":rejected,
         "duplicates":duplicates,"employer_feeds":{k:len(v) for k,v in s["extras"].items()}, "regional_received":len(feed.get("jobs",[])),"remote_received":len(s["remote"])}

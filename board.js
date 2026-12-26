@@ -116,6 +116,9 @@ function render(){
   const regionRows=rows.filter(j=>!region.value||j.region===region.value);
   for(const [k,v] of Object.entries(groupNames))category.add(new Option(v+' · '+regionRows.filter(j=>j.group===k).length,k));
   if(old)category.value=old;
+  if(!saved&&!hidden&&report.stale&&category.value==='matches'&&!rows.some(j=>j.group==='matches')&&rows.some(j=>j.group==='check')){
+    category.value='check';$('title').textContent='Verify these leads'
+  }
   category.hidden=region.hidden=saved||hidden;
   const shown=saved||hidden?rows:regionRows.filter(j=>j.group===category.value);
   $('summary').textContent=hidden?'Hidden jobs':saved?(owner?'Private tracker':'Saved on this phone'):
@@ -163,6 +166,7 @@ function card(j){
       if(gap>0)a.append(el('p',dollars(gap)+' short if fees are due before payday, before rent.','warn'))
     }
   }
+  if(j.posting_seen)a.append(el('small','Employer page checked · '+dateText(j.posting_seen)));
   if(j.housing)a.append(el('p',j.housing,'housing'));
   if(!j.housing&&!j.remote)a.append(el('p','Employer housing needs confirmation.','dim'));
   if(!j.start&&!j.permanent&&!j.deadline&&j.group==='matches')a.append(el('p','Confirm start, hours and day-one availability.','smaller'));
@@ -195,6 +199,7 @@ function coverage(){
   for(const [r,n] of Object.entries(report.regions))ul.append(el('li',r+' · '+(report.coverage.includes(r)?n+' retained':'not searched this cycle')));
   modal('Search coverage',el('p','Last scout report · '+dateText(report.updated)),ul,
     el('p',(report.regional_received||0)+' regional records · '+Object.values(report.employer_feeds||{}).reduce((a,b)=>a+b,0)+' employer records · '+(report.remote_received||0)+' remote records checked separately. '+(report.rejected||0)+' filtered · '+(report.duplicates||0)+' repeated.','dim'),
+    el('p',(report.postings_found||0)+' individual postings matched the employer page within five hours. Confirm housing, timing and hours before making plans.','dim'),
     el('h3','Connections'),el('p','Finder via '+report.via+' · checked '+dateText(report.checked),'smaller'),...sources,...feeds,
     el('p','The national scout is scheduled every two hours. The financial review is scheduled at 8 am Eastern. The board checks for reports every few minutes.','dim'),
     el('p','Pause stops Company imports. Scheduled searches run separately.','dim'),
