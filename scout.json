@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T11:04:57.115Z",
+  "as_of": "2026-12-26T13:03:06Z",
   "regions": [
     "MW",
     "TX",
@@ -12,79 +12,41 @@
   ],
   "jobs": [
     {
-      "id": "aramark-caprock-690889",
+      "id": "aramark-hereford-691879",
       "region": "TX",
-      "title": "Retail Sales Worker",
+      "title": "General Maintenance Technician",
+      "employer": "Aramark Nexus",
+      "location": "Hereford, TX",
+      "url": "https://careers.aramark.com/job/general-maintenance-technician-aramark-nexus-hereford-tx/hereford-tx/691879/",
+      "source": "https://careers.aramark.com/job/general-maintenance-technician-aramark-nexus-hereford-tx/hereford-tx/691879/",
+      "checked": "2026-12-26",
+      "state": "check",
+      "pay": [
+        28,
+        28
+      ],
+      "housing": null,
+      "terms": "Targeted mid-January 2027 start; employee lodging not stated.",
+      "requirements": "General building repairs, basic plumbing, electrical and HVAC knowledge; reliable transportation."
+    },
+    {
+      "id": "aramark-caprock-693009",
+      "region": "TX",
+      "title": "Uniform Attendant",
       "employer": "Aramark Nexus · Caprock",
       "location": "Mobeetie, TX",
-      "url": "https://aramarkcareers.com/UnitedStates/job/Pampa-Retail-Sales-Worker-Aramark-Nexus-Caprock-TX-79065/1451407700/",
-      "source": "https://aramarkcareers.com/UnitedStates/job/Pampa-Retail-Sales-Worker-Aramark-Nexus-Caprock-TX-79065/1451407700/",
+      "url": "https://aramarkcareers.com/UnitedStates/job/Pampa-Uniform-Attendant-Aramark-Nexus-Caprock-TX-79065/1456304100/",
+      "source": "https://aramarkcareers.com/UnitedStates/job/Pampa-Uniform-Attendant-Aramark-Nexus-Caprock-TX-79065/1456304100/",
       "checked": "2026-12-26",
-      "state": "listed",
+      "state": "check",
       "pay": [
-        19,
-        19
+        18,
+        18
       ],
-      "housing": "Free on-site housing and meals.",
-      "terms": "Retail operations; hours and start date not stated.",
-      "requirements": "Customer service, register operation and stocking."
-    },
-    {
-      "id": "sugarbush-jr129506",
-      "region": "NE",
-      "title": "Facilities Technician",
-      "employer": "Sugarbush Resort",
-      "location": "Warren, VT",
-      "url": "https://alterra.wd1.myworkdayjobs.com/SugarbushResort/job/Warren-VT/Facilities-Technician_JR129506",
-      "source": "https://alterra.wd1.myworkdayjobs.com/SugarbushResort/job/Warren-VT/Facilities-Technician_JR129506",
-      "checked": "2026-12-26",
-      "state": "listed",
-      "pay": [
-        22,
-        24
-      ],
-      "housing": "Employee housing subject to availability.",
-      "terms": "Full-time year-round repairs and upkeep.",
-      "requirements": "GED or equivalent, valid license, clean driving record, lifting over 50 lb.",
-      "full_time": true,
-      "permanent": true
-    },
-    {
-      "id": "coraltree-14287",
-      "region": "RM",
-      "title": "Maintenance Technician",
-      "employer": "CoralTree Residences Snowmass",
-      "location": "Snowmass Village, CO",
-      "url": "https://careers-coraltreehospitality.icims.com/jobs/14287/maintenance-technician-%28housing-available%29/job",
-      "source": "https://careers-coraltreehospitality.icims.com/jobs/14287/maintenance-technician-%28housing-available%29/job",
-      "checked": "2026-12-26",
-      "state": "listed",
-      "pay": [
-        23,
-        25
-      ],
-      "housing": "Housing advertised; terms unknown.",
-      "terms": "General property maintenance; closes earlier if filled.",
-      "requirements": "GED or equivalent or vocational training, basic mechanical skills, lifting up to 70 lb.",
-      "deadline": "2027-01-01"
-    },
-    {
-      "id": "crystal-lodge-attendant-77768765650936518",
-      "region": "PAC",
-      "title": "Lodge Attendant",
-      "employer": "Crystal Mountain",
-      "location": "Crystal, WA",
-      "url": "https://jobs.alterramtnco.com/crystal-mountain/job/lodge-attendant-winter/77768765650936518",
-      "source": "https://jobs.alterramtnco.com/crystal-mountain/job/lodge-attendant-winter/77768765650936518",
-      "checked": "2026-12-26",
-      "state": "listed",
-      "pay": [
-        20,
-        22
-      ],
-      "housing": "Housing eligible; availability and rates unknown.",
-      "terms": "Winter custodial work.",
-      "requirements": "Physical stamina and cold-weather work."
+      "housing": "Free on-site lodging and meals.",
+      "terms": "Full-time uniform inventory and laundry duties.",
+      "requirements": "Diploma or equivalent, basic hand and machine sewing required, computer skills, lift 50 lb.",
+      "full_time": true
     }
   ]
 }
