@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "as_of": "2026-12-26T01:51:40Z",
+  "regions": [
+    "MW",
+    "TX",
+    "SE",
+    "NE",
+    "RM",
+    "PAC",
+    "AK"
+  ],
+  "jobs": [
+    {
+      "id": "keystone-518877",
+      "region": "RM",
+      "title": "Building Maintenance Crew",
+      "employer": "Keystone Resort",
+      "location": "Keystone, CO",
+      "url": "https://jobs.vailresortscareers.com/keystone/job/Keystone-Building-Maintenance-Crew-CO-80435/1450691800/",
+      "source": "https://jobs.vailresortscareers.com/keystone/content/Keystone-Housing/?locale=en_US",
+      "checked": "2026-12-25",
+      "state": "listed",
+      "pay": [
+        21,
+        23
+      ],
+      "housing": "Staff apartments subject to allocation. Sunrise shared rate $290–$334 every two weeks. $250 deposit and $50 application fee. Very limited parking.",
+      "terms": "Year-round, full-time hours available. Repairs, snow removal and grounds.",
+      "requirements": "Construction or maintenance experience. Valid license and acceptable driving record. Occasional 100 lb lifting. Weekends and holidays.",
+      "permanent": true,
+      "full_time": true,
+      "rent": [
+        290,
+        334,
+        "fortnight"
+      ],
+      "fees": 300,
+      "parking": 25,
+      "housing_url": "https://vailresorts.starrezhousing.com/StarRezPortal/45934907/23/642/Explore_Housing-Keystone_Housing?HadEmptyContext=True",
+      "deadline": "2027-03-12"
+    },
+    {
+      "id": "lajitas-facilities",
+      "region": "TX",
+      "title": "Facilities Maintenance Technician",
+      "employer": "Lajitas Golf Resort",
+      "location": "Lajitas, TX",
+      "url": "https://www.lajitasgolfresort.com/employment-opportunities/",
+      "source": "https://www.coolworks.com/lajitas-golf-resort/profile",
+      "checked": "2026-12-25",
+      "state": "listed",
+      "pay": [
+        15,
+        15
+      ],
+      "housing": "Unfurnished units if available. Efficiency $75–$122.50 per two weeks via payroll plus half of electricity. Refundable deposit amount unknown.",
+      "terms": "Permanent. Resort lists 40 hours per week. General building maintenance. Personal vehicle strongly encouraged.",
+      "requirements": "General maintenance, English, nights and weekends, lifting up to 50 lb. Six-month commitment, résumé, three references, background check and drug screening.",
+      "permanent": true,
+      "full_time": true,
+      "hours": 40,
+      "rent": [
+        75,
+        122.5,
+        "fortnight"
+      ],
+      "payroll_rent": true
+    },
+    {
+      "id": "cascade-83945",
+      "region": "MW",
+      "title": "Guest Services Attendant",
+      "employer": "Cascade Lodge",
+      "location": "Lutsen, MN",
+      "url": "https://cascadelodgemn.com/careers/job-application",
+      "source": "https://www.coolworks.com/cascade-lodge/highlighted-job/83945-guest-services-attendant-11",
+      "checked": "2026-12-25",
+      "state": "listed",
+      "pay": [
+        18,
+        18
+      ],
+      "housing": "Lodge lists $14/day with shared bath and kitchen. Ad mentions a private room and shift meals. Confirm rate for this room.",
+      "terms": "ASAP. Seasonal with possible year-round work. Front desk and housekeeping. Training provided. Select Front Desk on the form.",
+      "requirements": "Customer service preferred. Learn reservations, lift 30 lb and work weekends and holidays.",
+      "start": "ASAP",
+      "training": true,
+      "rent": [
+        14,
+        14,
+        "day"
+      ],
+      "housing_url": "https://cascadelodgemn.com/careers"
+    },
+    {
+      "id": "vail-518445",
+      "region": "RM",
+      "title": "Experienced Building Maintenance",
+      "employer": "Vail Mountain",
+      "location": "Vail, CO",
+      "url": "https://jobs.vailresortscareers.com/vail/job/Vail-Experienced-Building-Maintenance-CO-81657/1442348600/",
+      "source": "https://jobs.vailresortscareers.com/vail/content/vail-housing/",
+      "checked": "2026-12-25",
+      "state": "listed",
+      "pay": [
+        24.24,
+        30.29
+      ],
+      "housing": "Limited employee housing. Middle Creek shared rate $262–$272 per two weeks. Parking permit $50/month if available.",
+      "terms": "Year-round, full-time hours available. Building systems, refrigeration and water equipment repairs.",
+      "requirements": "Diploma or equivalent, English and valid license. Three years of HVAC, plumbing or related trade preferred. Verify technical scope.",
+      "permanent": true,
+      "full_time": true,
+      "rent": [
+        262,
+        272,
+        "fortnight"
+      ],
+      "parking": 50,
+      "housing_url": "https://vailresorts.starrezhousing.com/StarRezPortal/A2A13A9C/23/651/Explore_Housing-Vail_Housing?HadEmptyContext=True",
+      "deadline": "2027-03-18",
+      "specialty": true
+    },
+    {
+      "id": "rush-creek-crew",
+      "region": "PAC",
+      "title": "Maintenance Crew",
+      "employer": "Rush Creek Lodge at Yosemite",
+      "location": "Groveland, CA",
+      "url": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?ccId=19000101_000001&cid=b873581b-1203-4072-8b55-0d6dd9d414f5&lang=en_US&selectedMenuKey=CurrentOpenings",
+      "source": "https://www.coolworks.com/evergreen-lodge/jobs",
+      "checked": "2026-12-25",
+      "state": "listed",
+      "pay": [
+        19,
+        19
+      ],
+      "housing": "Weekly room and board option includes utilities, staff meals, laundry and Wi-Fi. Rate unknown.",
+      "terms": "Full time. Lodge repairs, painting, winter work and guest support. Search the employer portal for Maintenance Crew.",
+      "requirements": "GED or equivalent, one year of related experience and clean driving record. Verify remote living, electrical and plumbing experience.",
+      "full_time": true,
+      "housing_url": "https://www.coolworks.com/evergreen-lodge/profile",
+      "specialty": true
+    },
+    {
+      "id": "lajitas-83812",
+      "region": "TX",
+      "title": "Hat Maker",
+      "employer": "Lajitas Golf Resort",
+      "location": "Lajitas, TX",
+      "url": "https://www.lajitasgolfresort.com/employment-opportunities/",
+      "source": "https://www.coolworks.com/lajitas-golf-resort/highlighted-job/83812-hat-maker",
+      "checked": "2026-12-25",
+      "state": "listed",
+      "pay": [
+        14,
+        14
+      ],
+      "housing": "Unfurnished units if available. Efficiency $75–$122.50 per two weeks via payroll plus half of electricity. Refundable deposit amount unknown.",
+      "terms": "ASAP. Permanent apprentice training in custom hat shaping and retail. Tips and commission excluded.",
+      "requirements": "Age 21+. Ad lists some experience but describes training for beginners. Six-month commitment, résumé, three references, background check and drug screening.",
+      "start": "ASAP",
+      "training": true,
+      "permanent": true,
+      "full_time": true,
+      "hours": 40,
+      "rent": [
+        75,
+        122.5,
+        "fortnight"
+      ],
+      "housing_url": "https://www.coolworks.com/lajitas-golf-resort/profile",
+      "payroll_rent": true
+    },
+    {
+      "id": "ocean-reef-mechanic",
+      "region": "SE",
+      "title": "Maintenance Mechanic",
+      "employer": "Ocean Reef Club",
+      "location": "Key Largo, FL",
+      "url": "https://www.oceanreef.com/why-orc/",
+      "source": "https://www.coolworks.com/ocean-reef-club/highlighted-job/83645-maintenance-mechanic-2",
+      "checked": "2026-12-25",
+      "state": "check",
+      "pay": [
+        17,
+        17
+      ],
+      "housing": "Ad mentions employee housing. Rate and availability unknown.",
+      "terms": "ASAP in original ad. Employer vacancy needs confirmation.",
+      "requirements": "Prior experience requested. Verify current job requirements through the club."
+    },
+    {
+      "id": "huttopia-maine-2027",
+      "region": "NE",
+      "title": "Maintenance Worker",
+      "employer": "Huttopia Southern Maine",
+      "location": "Sanford, ME",
+      "url": "https://corporate.huttopia.com/en/join-us/?summerJob=true",
+      "source": "https://www.coolworks.com/huttopia-southern-maine/profile",
+      "checked": "2026-12-25",
+      "state": "listed",
+      "pay": [
+        16,
+        20
+      ],
+      "housing": "Free on-site trailer or tent with access to a shared kitchen. Confirm assignment.",
+      "terms": "Full-time seasonal recruiting May 15 through October 15, 2027. Repairs, painting, construction and grounds.",
+      "requirements": "Basic troubleshooting, practical repairs and customer service.",
+      "full_time": true,
+      "start": "2027-05-15",
+      "end": "2027-10-15",
+      "rent": [
+        0,
+        0,
+        "week"
+      ]
+    },
+    {
+      "id": "aramark-696446",
+      "region": "AK",
+      "title": "Maintenance Worker",
+      "employer": "Aramark · Denali Park Village",
+      "location": "Denali, AK",
+      "url": "https://careers.aramark.com/job/maintenance-worker-denali-park-village/denali-ak/696446/",
+      "source": "https://careers.aramark.com/job/maintenance-worker-denali-park-village/denali-ak/696446/",
+      "checked": "2026-12-25",
+      "state": "check",
+      "pay": null,
+      "housing": null,
+      "terms": "Seasonal, dates and wages not stated. References to repairing staff housing do not establish a housing benefit.",
+      "requirements": "Prior maintenance experience preferred. Flexible schedule including weekends and evenings."
+    }
+  ]
+}
