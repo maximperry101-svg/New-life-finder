@@ -17,13 +17,14 @@ from pydantic import BaseModel, Field
 
 from verification import check_postings, identity
 from match import combine, normalize, gate, NAMES, safe_url, LOCAL
+import local_staffing
 
 BASE = Path(__file__).parent
 COMPANY = "https://autonomous-company-production-e8363eeb.up.railway.app/api/new-life"
 DIRECT = "https://raw.githubusercontent.com/maximperry101-svg/New-life-finder/regional-feed/openings.json"
 COOKIE = "__Host-newlife"
 ROUTES = {("POST","login"),("GET","workspace"),("GET","profile"),("PUT","profile"),
-          ("POST","engine"),("POST","decision"),("POST","packet")}
+          ("POST","engine"),("POST","decision"),("POST","packet"),("POST","answer")}
 EMPLOYERS={"olympusproperty":"Olympus Property","comstock":"Comstock","wms":"Waypoint Management Services",
            "ackermanngroup":"Ackermann Group","berkshiregroupllc":"Berkshire Group",
            "weinsteinproperties":"Weinstein Properties","paragonpropertiesco":"Paragon Properties"}
@@ -106,8 +107,20 @@ async def refresh_extras():
         except Exception:
             failures.append(label+" unavailable")
             state["extras"].pop(EMPLOYERS.get(label,label),None)
+    async def pull_local():
+        # Independent from the national scouts and housing requirement.
+        results=await asyncio.gather(*(fetch(local_staffing.query_url(area)) for area in local_staffing.AREAS),return_exceptions=True)
+        valid=[rows for rows in results if isinstance(rows,list)]
+        if not valid:
+            failures.append(local_staffing.SOURCE+" unavailable")
+            state["extras"].pop(local_staffing.SOURCE,None)
+            return
+        if len(valid)!=len(results):failures.append(local_staffing.SOURCE+" partial search")
+        today=datetime.now(LOCAL).date()
+        listings={row['url']:row for batch in valid for row in local_staffing.records(batch,today)}
+        state["extras"][local_staffing.SOURCE]=list(listings.values())
     await asyncio.gather(*(pull(s,"https://boards-api.greenhouse.io/v1/boards/"+s+"/jobs?content=true",True) for s in BOARDS),
-                         *(pull(urlsplit(s).hostname,s,False) for s in EXTRAS))
+                         *(pull(urlsplit(s).hostname,s,False) for s in EXTRAS),pull_local())
     state["extra_errors"]=failures
 
 
@@ -201,6 +214,7 @@ def opportunities():
     checked=0
     entries={j["id"]:j for j in feed.get("jobs",[]) if isinstance(j.get("id"),str)}
     for j in jobs:
+        if s["engine"]=="paused":j["local_cash"]=False
         if j["origin"]!="scout":continue
         entry=entries.get(j["id"]) if isinstance(j.get("id"),str) else None
         result=s["postings"].get(identity(entry)) if entry else None
@@ -214,6 +228,8 @@ def opportunities():
                 j["posting_seen"]=result[0].isoformat()
             if recheck:
                 j["missing"]=["Recheck employer link",*j.get("missing",[])]
+        if s["engine"]=="paused" or recheck or (stale and not found):
+            j["local_cash"]=False
         if j["group"]=="matches" and (s["engine"]=="paused" or recheck or (stale and not found)):
             j.update(group="check",tier="Recheck")
     regions={k:sum(j["region"]==k and not j["remote"] for j in jobs) for k in NAMES.values()}

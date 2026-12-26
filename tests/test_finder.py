@@ -176,3 +176,36 @@ class Finder(unittest.TestCase):
         self.assertIsNone(stipend["hourly"])
         self.assertFalse(stipend["pay"])
         self.assertEqual(stipend["group"],"check")
+
+    def test_quick_local_pay_is_recent_and_explicit(self):
+        row={**ROW,'location':'Westfield, IN','housing':None,'start':None,'payroll':'Next-day pay'}
+        j=normalize(row)
+        self.assertTrue(j['local_cash']);self.assertEqual(j['pay_timing'],'daily')
+        for text in ('Biweekly pay', 'Ask about daily pay?', 'Daily pay not offered', 'Weekly pay may be available'):
+            self.assertFalse(normalize({**row,'payroll':text})['local_cash'])
+        self.assertFalse(normalize({**row,'checked':str(TODAY-timedelta(days=8))})['local_cash'])
+        self.assertFalse(normalize({**row,'start':str(TODAY+timedelta(days=40))})['local_cash'])
+        self.assertFalse(normalize({**row,'state':'check'})['local_cash'])
+        self.assertFalse(normalize({**row,'location':'Westfield, MA'})['local_cash'])
+        self.assertTrue(normalize({**row,'payroll':'','start':'ASAP'})['local_cash'])
+
+    def test_answer_proxy_requires_session(self):
+        url='/api/owner/answer';body={'job':{'title':'Painter','company':'Example'},'question':'First name'}
+        self.assertEqual(self.client.post(url,json=body,headers={'X-New-Life':'board'}).status_code,401)
+        with patch.object(main,'forward',AsyncMock(return_value=httpx.Response(200,json={'status':'matched','value':'Sample'}))) as f:
+            self.client.cookies.set(main.COOKIE,'12345.'+'a'*64)
+            response=self.client.post(url,json=body,headers={'X-New-Life':'board'})
+            self.assertEqual(response.json(),{'status':'matched','value':'Sample'})
+            self.assertEqual(f.await_args.args[1],'/owner/answer')
+
+    def test_local_source_uses_explicit_location_and_weekly_pay(self):
+        from local_staffing import records
+        html='<p>Location: Indianapolis, IN 46256<br />Pay Rate: $21.49 per hour<br />Shift: First</p><p>Paid every week.</p>'
+        row={'link':'https://www.diversestaffing.com/jobs/laborer/','title':{'rendered':'Construction Laborer'},'content':{'rendered':html},'status':'publish'}
+        parsed=records([row],TODAY)
+        self.assertEqual(len(parsed),1)
+        job=normalize(parsed[0],'Diverse Staffing')
+        self.assertEqual(job['hourly'],21.49)
+        self.assertEqual(job['pay_timing'],'weekly');self.assertTrue(job['local_cash'])
+        for bad in [html.replace('Indianapolis, IN','Indianapolis, IL'),html.replace('Paid every week.','Ask about pay.'),html.replace(' per hour',''), html+'<p>Position is filled</p>']:
+            self.assertEqual(records([{**row,'content':{'rendered':bad}}],TODAY),[])

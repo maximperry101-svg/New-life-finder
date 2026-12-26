@@ -46,13 +46,14 @@ function local(k,otherwise){try{return JSON.parse(localStorage.getItem(k))??othe
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{say('This browser blocked storage. Sign in to save.');return false}}
 const dollars=n=>Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}):'Unknown';
 const dateText=s=>s?new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})+' ET':'Pending';
-const shortcuts={soon:'Start soon',free:'No rent',travel:'Travel crews'};
+const shortcuts={soon:'Start soon',free:'No rent',travel:'Travel crews',cash:'Fast local pay'};
 const groupNames={matches:'Best matches',...shortcuts,check:'Verify first',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'};
 const lodgingLabels={paid_hotel:'Paid hotel',reimbursed:'Reimbursed',allowance:'Allowance',unknown:'Confirm costs'};
 function inGroup(j,g){
   if(g==='soon')return j.soon&&j.housing_signal&&!j.remote&&j.group!=='later';
   if(g==='free')return j.housing_signal&&j.monthly_rent===0&&!j.lodging_mode;
   if(g==='travel')return !!j.lodging_mode&&!j.remote;
+  if(g==='cash')return j.local_cash===true;
   return j.group===g
 }
 const initialView=new URLSearchParams(location.search).get('view');
@@ -154,7 +155,8 @@ function render(){
       const b=btn(label+' · '+count(k),()=>{category.value=selected?'matches':k;render()});
       b.setAttribute('aria-pressed',String(selected));quick.append(b)
     }
-    if(shortcuts[category.value])$('title').textContent=({soon:'Near-term starts',free:'Jobs with no rent',travel:'Travel crews'})[category.value];
+    if(shortcuts[category.value])$('title').textContent=({soon:'Near-term starts',free:'Jobs with no rent',travel:'Travel crews',cash:'Fast local pay'})[category.value];
+    if(category.value==='cash'){const speed=j=>j.pay_timing==='daily'?0:j.pay_timing==='weekly'?1:2;shown.sort((a,b)=>speed(a)-speed(b)||Number(!!b.soon)-Number(!!a.soon)||b.score-a.score)}
     if(category.value==='travel')shown.sort((a,b)=>Number(b.lodging_mode==='paid_hotel')-Number(a.lodging_mode==='paid_hotel')||b.score-a.score);
   }
   rememberView();
@@ -178,6 +180,7 @@ function render(){
     category.value==='soon'?'ASAP or within 14 days · confirm room':
     category.value==='free'?'Advertised zero rent · verify move-in':
     category.value==='travel'?'Check first night and gaps in work':
+    category.value==='cash'?'Recent local jobs with quick start or advertised frequent pay · confirm first deposit':
     category.value==='remote'?'Source links · check US eligibility':category.value==='employer'?'Verify eligibility, rent and pay':category.value==='check'?'Verify the role, pay and housing':category.value==='later'?'Starts more than 30 days out':category.value==='local'?'Near Indianapolis':shown.length+' ranked · '+(shown.some(j=>j.monthly_rent===0)?'no-rent leads first':'housing unconfirmed');
   const list=$('listing');list.replaceChildren();
   for(const j of shown)list.append(card(j));
@@ -237,8 +240,9 @@ function card(j){
     }
   }
   if(j.posting_seen)a.append(el('small','Employer page checked · '+dateText(j.posting_seen)));
+  if(j.local_cash)a.append(el('p',j.pay_timing==='daily'?'Same/next-day pay advertised · confirm first deposit':j.pay_timing==='weekly'?'Weekly pay advertised · confirm first deposit':'Fast start indicated · confirm first payday','tag'));
   if(j.housing)a.append(el('p',j.housing,'housing'));
-  if(!j.housing&&!j.remote)a.append(el('p','Employer housing needs confirmation.','dim'));
+  if(!j.housing&&!j.remote&&j.group!=='local')a.append(el('p','Employer housing needs confirmation.','dim'));
   if(!j.start&&!j.permanent&&!j.deadline&&j.group==='matches')a.append(el('p','Confirm start, hours and day-one availability.','smaller'));
   if(j.start||j.permanent||j.deadline)a.append(el('p',[j.permanent?'Year-round':'',j.start?'Start '+j.start:'',j.deadline?'Apply by '+j.deadline:''].filter(Boolean).join(' · '),'smaller'));
   if(j.archived)a.append(el('p','This job is outside the current feed. Confirm it is still open.','warn'));
@@ -340,17 +344,40 @@ async function copy(text,button){
   try{await navigator.clipboard.writeText(text)}
   catch{
     const area=el('textarea');area.value=text;$('content').append(area);area.select();
-    if(!document.execCommand('copy')){say('Select and copy the highlighted text.');return}
+    if(!document.execCommand('copy')){say('Select and copy the highlighted text.');return false}
     area.remove()
   }
   if(button){button.classList.add('current');button.querySelector('strong').textContent='Copied ✓'}
-  else say('Copied.')
+  else say('Copied.');
+  return true
+}
+function fieldHelper(j){
+  const [label,question]=input('Paste the employer’s field or question');
+  question.maxLength=500;
+  const result=box('field-result');
+  result.setAttribute('aria-live','polite');
+  let request=0;
+  question.addEventListener('input',()=>{request++;result.replaceChildren()});
+  const lookup=btn('Find my answer',async()=>{
+    const text=question.value.trim();if(!text)return say('Paste a single form question.');
+    const started=++request;
+    result.replaceChildren(el('p','Checking your private profile…','dim'));
+    try{
+      const {status,value}=await api('answer',{job:j,question:text});
+      if(started!==request)return;
+      if(status==='matched'&&value){
+        const [answerLabel,answer]=input('Review or edit before copying',value,'textarea');
+        result.replaceChildren(answerLabel,btn('Copy answer',()=>copy(answer.value),'primary'))
+      }else result.replaceChildren(el('p',status==='sensitive'?'This is a personal screening question. Answer it yourself.':'No reliable answer found. Please enter this one yourself.','warn'));
+    }catch(e){if(started===request)result.replaceChildren(el('p',e.message+' You can still use the copy list below.','warn'))}
+  },'primary');
+  return detail('Find an answer for any form field',el('p','Paste one question at a time. Answers come from your saved profile; no submission or AI charges.','dim'),label,lookup,result)
 }
 function showPacket(j,p){
   const pairs=Object.entries(p.copy||{});
   const buttons=pairs.map(([title,text],idx)=>{
     const b=btn('',async()=>{
-      await copy(text,b);const next=buttons[idx+1];
+      if(!await copy(text,b))return;const next=buttons[idx+1];
       if(next){next.classList.add('current');next.scrollIntoView({block:'center',behavior:'smooth'});next.focus({preventScroll:true})}
     },'copy');
     b.append(el('strong','Copy '+title),el('small',text));return b
@@ -362,7 +389,7 @@ function showPacket(j,p){
   modal(j.title,el('p',j.company+' · Draft only','tag'),el('p',(p.review||[]).join(' '),'warn'),
     link('Open employer site ↗',j.url,'btn primary'),documentView('Cover letter',p.letter),documentView('Resume',p.resume),
     el('p','Document edits stay in this view. Save the text before closing.','smaller'),
-    el('h3','Tap to copy'),...buttons,
+    fieldHelper(j),el('h3','Tap to copy'),...buttons,
     detail('More answers',...(owner?.answers||[]).map(a=>btn(a.question,()=>copy(a.answer)))),
     btn('Regenerate from current profile',()=>prepare(j,false)),btn('Update status',()=>track(j),'lite'))
 }
@@ -371,7 +398,7 @@ function followUp(j){
   modal('Follow up',el('p',text),btn('Copy message',()=>copy(text),'primary'),el('p','Review before sending. New Life does not send this message.','dim'))
 }
 function question(j){
-  const text='Hi, I’m interested in the '+j.title+' role at '+j.company+'. Is it still open? Can you confirm the starting pay, guaranteed weekly hours, earliest start and first payday? '+(j.lodging_mode?
+  const text='Hi, I’m interested in the '+j.title+' role at '+j.company+'. Is it still open? Can you confirm the starting pay, guaranteed weekly hours, earliest start and first payday? '+(j.group==='local'?'Is the exact shift eligible for same-day or next-day pay, and what documents or onboarding steps are required?':j.remote?'Is this role open to Indiana residents and is training paid?':j.lodging_mode?
    'Do you book and pay for lodging from the first night, including weekends and gaps between projects? Would I need a card or deposit? How are travel time, fuel, truck parking and meals covered?':
    'Is a room available from day one? What would I pay before my first check, including deposits, rent and utilities? Can rent come out of payroll, and is truck parking available?');
   modal('Ask before committing',el('p',text),btn('Copy questions',()=>copy(text),'primary'),link('Employer ↗',j.url))

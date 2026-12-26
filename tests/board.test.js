@@ -73,3 +73,14 @@ test('private receipts suppress duplicate suggestions',()=>{
   assert.equal(b.element('listing').children.length,1);
   assert.doesNotMatch(b.element('listing').words,/Applied/);
 });
+test('fast local pay view excludes unknown and orders by advertised pay speed',()=>{
+  const b=board('cash');
+  b.run(`report.jobs=[{key:'weekly',title:'Weekly',company:'Example',location:'Carmel, IN',group:'local',score:90,local_cash:true,pay_timing:'weekly'},
+    {key:'daily',title:'Daily',company:'Example',location:'Fishers, IN',group:'local',score:60,local_cash:true,pay_timing:'daily'},
+    {key:'unknown',title:'Unknown',company:'Example',location:'Carmel, IN',group:'local',score:100,local_cash:false}];render()`);
+  const list=b.element('listing');
+  assert.equal(list.children.length,2);
+  assert.match(list.children[0].words,/Same\/next-day pay advertised/);
+  assert.match(list.children[1].words,/Weekly pay advertised/);
+  assert.match(b.element('summary').textContent,/confirm first deposit/);
+});
