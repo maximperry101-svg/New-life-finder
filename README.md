@@ -47,3 +47,6 @@ Travel roles distinguish paid hotels, reimbursement, allowances and unknown cost
 Confirm gaps between jobs and any first-night deposit. An annual salary or ambiguous stipend never feeds hourly budget math.
 The signed-in tracker separates imported drafts and receipts. A recorded submission suppresses repeat suggestions.
 Gmail links open a search. Delivery and employer replies require a separate check.
+Use ?view=forms, ?view=mail and ?view=receipts to open separate private tracker filters.
+Opening these links while signed out only offers the sign-in control and device-local records.
+Run node --test tests/board.test.js for the navigation and private-state checks.

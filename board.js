@@ -60,11 +60,19 @@ let report={jobs:[],regions:{},coverage:[],sources:[],errors:[]},owner=null,tab=
 let previous=local('newlife.jobs',[]);if(!Array.isArray(previous))previous=[];
 let phone=local('newlife.decisions',{}),byId=new Map(),live=new Map(),remembered=new Map();
 const category=$('category'),region=$('region');
-if(initialView==='saved')tab='saved';
+const savedViews={saved:'All',forms:'Form drafts',mail:'Gmail drafts',receipts:'Confirmed'};
+let savedView=Object.hasOwn(savedViews,initialView)?initialView:'saved';
+if(Object.hasOwn(savedViews,initialView))tab='saved';
+function trackedView(r){
+  if(r.submitted)return 'receipts';
+  if(['Interview','Rejected','Offer'].includes(r.status))return 'saved';
+  if(r.job?.draft_subject)return 'mail';
+  return r.has_packet?'forms':'saved'
+}
 if(Object.hasOwn(groupNames,initialView))category.add(new Option(groupNames[initialView],initialView));
 function rememberView(){
   const url=new URL(location.href);
-  const v=tab==='saved'?'saved':category.value;
+  const v=tab==='saved'?savedView:category.value;
   if(!v||v==='matches')url.searchParams.delete('view');else url.searchParams.set('view',v);
   if(url.href!==location.href)history.replaceState(null,'',url)
 }
@@ -100,7 +108,7 @@ async function load(){
   }
 }
 function setTab(t){
-  tab=t;hidden=false;region.value='';render()
+  savedView='saved';tab=t;hidden=false;region.value='';render()
 }
 function index(){
   live=new Map(report.jobs.map(j=>[j.key,j]));byId=new Map(live);remembered=new Map();
@@ -138,7 +146,7 @@ function render(){
     category.value='check';$('title').textContent='Verify these leads'
   }
   category.hidden=region.hidden=saved||hidden;
-  const shown=saved||hidden?rows:regionRows.filter(j=>inGroup(j,category.value));
+  let shown=saved||hidden?rows:regionRows.filter(j=>inGroup(j,category.value));
   const quick=$('shortcuts');quick.hidden=saved||hidden;quick.replaceChildren();
   if(!saved&&!hidden){
     for(const [k,label] of Object.entries(shortcuts)){
@@ -155,13 +163,18 @@ function render(){
     const tracked=shown.map(j=>remembered.get(j.key));
     if(!owner)info.append(btn('Sign in for your private tracker',()=>login(),'primary'));
     else{
-      info.append(el('strong',tracked.filter(r=>r.submitted).length+' confirmed'),
-        el('span',tracked.filter(r=>!r.submitted&&(r.status==='Draft'||r.job?.draft_subject)).length+' drafts'));
-      if(tracked.some(r=>r.job?.draft_subject&&!r.submitted))info.append(link('Gmail drafts ↗','https://mail.google.com/mail/u/0/#drafts'))
+      for(const [k,label] of Object.entries(savedViews)){
+        const n=k==='saved'?tracked.length:tracked.filter(r=>trackedView(r)===k).length;
+        const b=btn(label+' · '+n,()=>{savedView=k;render()});
+        b.setAttribute('aria-pressed',String(k===savedView));info.append(b)
+      }
+      if(savedView!=='saved')shown=shown.filter(j=>trackedView(remembered.get(j.key))===savedView);
+      if(savedView==='mail'&&shown.length)info.append(link('Open Gmail drafts ↗','https://mail.google.com/mail/u/0/#drafts'));
+      $('title').textContent=savedView==='saved'?'Your job tracker':savedViews[savedView]
     }
     shown.sort((a,b)=>String(remembered.get(b.key).date||'').localeCompare(String(remembered.get(a.key).date||'')))
   }
-  $('summary').textContent=hidden?'Hidden jobs':saved?(owner?'Private tracker':'Saved on this phone'):
+  $('summary').textContent=hidden?'Hidden jobs':saved?(owner?({forms:'Review before applying',mail:'Check Sent before sending',receipts:'Applications with receipts'}[savedView]||'Private tracker'):'Saved on this phone'):
     category.value==='soon'?'ASAP or within 14 days · confirm room':
     category.value==='free'?'Advertised zero rent · verify move-in':
     category.value==='travel'?'Check first night and gaps in work':
@@ -169,7 +182,7 @@ function render(){
   const list=$('listing');list.replaceChildren();
   for(const j of shown)list.append(card(j));
   if(!shown.length){
-    const help=el('p',hidden?'No hidden jobs.':saved?'Tap Maybe or prepare a draft to keep a job here.':
+    const help=el('p',hidden?'No hidden jobs.':saved?(owner&&savedView!=='saved'?'No records in this view. Select All to see other saved jobs.':owner?'Tap Maybe or prepare a draft to keep a job here.':'Your private applications appear after sign-in.'):
       !report.updated?'Waiting for the first report. The board will retry automatically.':'No jobs match these filters.','dim');
     const empty=box('box',help);
     if(!saved&&!hidden&&report.updated){
@@ -190,7 +203,7 @@ function render(){
 function card(j){
   const a=el('article'),r=remembered.get(j.key);
   const bad=j.archived||j.group==='check'||j.group==='later'||j.group==='employer';
-  const label=j.archived?'Saved earlier · recheck':r?.status&&r.status!=='New'?r.status:
+  const label=r?.submitted?r.status:r&&trackedView(r)==='mail'?'Gmail draft':r?.has_packet&&r.status==='Draft'?'Form draft':j.archived?'Saved earlier · recheck':r?.status&&r.status!=='New'?r.status:
     j.group==='remote'?j.source:j.group==='later'?j.start:j.group==='check'?'Verify first':j.tier||'Review';
   a.append(box('line',el('span',label,'tag'+(bad?' warn':'')),Number.isFinite(j.score)?el('span',j.score+' / 100','score'):null),
     box('',el('h2',j.title),el('p',j.company+' · '+(j.location||'Location unknown'),'employer')));
@@ -205,7 +218,7 @@ function card(j){
     if(r.has_packet)a.append(btn('Review draft',()=>prepare(j,true),'lite'));
     return a
   }
-  if(r?.job?.draft_subject&&!hidden){
+  if(r?.job?.draft_subject&&!hidden&&trackedView(r)==='mail'){
     a.append(el('p','Saved in Gmail. Check Sent before sending a draft. Record confirmation after applying.','dim'),
       link('Find draft in Gmail ↗','https://mail.google.com/mail/u/0/#search/'+encodeURIComponent('in:drafts subject:"'+r.job.draft_subject+'"'),'btn primary'));
   }
@@ -241,11 +254,11 @@ function card(j){
   if(!owner)more.push(btn('Write a letter manually',()=>manualLetter(j)));
   if(r||owner)more.push(btn('Update application status',()=>track(j)));
   a.append(detail('Details & costs',...more));
-  const direct=link(j.remote?'Open '+j.source+' ↗':'Employer ↗',j.url,'btn primary');
+  const direct=link(j.remote?'Open '+j.source+' ↗':'Employer ↗',j.url,r?.has_packet&&tab==='saved'?'btn':'btn primary');
   if(hidden)a.append(btn('Restore job',()=>decide(j,r.submitted?'Applied':r.has_packet||r.job?.draft_subject?'Draft':'New'),'lite'));
   else{
     a.append(box('action',direct,r?.job?.draft_subject?btn('Status',()=>track(j)):btn(r?.status==='Maybe'?'Saved ✓':'Maybe',()=>decide(j,'Maybe')),btn('No',()=>decide(j,'No'))));
-    if(!r?.job?.draft_subject)a.append(btn(r?.has_packet?'Review draft':'Prepare application',()=>prepare(j,!!r?.has_packet),'lite'))
+    if(!r?.job?.draft_subject)a.append(btn(r?.has_packet?'Review draft':'Prepare application',()=>prepare(j,!!r?.has_packet),r?.has_packet&&tab==='saved'?'primary':'lite'))
   }
   return a
 }
