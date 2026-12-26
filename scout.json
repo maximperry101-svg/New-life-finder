@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T07:03:45Z",
+  "as_of": "2026-12-26T11:04:57.115Z",
   "regions": [
     "MW",
     "TX",
@@ -12,73 +12,79 @@
   ],
   "jobs": [
     {
-      "state": "check",
-      "checked": "2026-12-26",
-      "source": "https://jobs.vailresortscareers.com/vail/job/Vail-Lead-Building-Maintenance-Arrabelle-CO-81657/1405894600/",
-      "housing_url": "https://jobs.vailresortscareers.com/vail/job/Vail-Lead-Building-Maintenance-Arrabelle-CO-81657/1405894600/",
-      "id": "vail-arrabelle-515280",
-      "region": "RM",
-      "title": "Lead Building Maintenance",
-      "employer": "Vail Resorts · The Arrabelle",
-      "location": "Vail, CO",
-      "url": "https://jobs.vailresortscareers.com/vail/job/Vail-Lead-Building-Maintenance-Arrabelle-CO-81657/1405894600/",
-      "pay": [
-        23,
-        30.61
-      ],
-      "housing": "Housing advertised. Confirm rate, fees and availability.",
-      "terms": "Year-round. Full-time hours available. Posted Nov 28 with a rolling window of up to 90 days, subject to early closure.",
-      "requirements": "Colorado driver’s license required. Check timing and GED acceptance before applying. Three to four years of equivalent experience, a year supervising, mechanical and plumbing knowledge and Office skills.",
-      "specialty": true,
-      "permanent": true,
-      "full_time": true
-    },
-    {
-      "state": "check",
-      "checked": "2026-12-26",
-      "source": "https://careers.aramark.com/job/housekeeping-coordinator/mobeetie-tx/684153/",
-      "housing_url": "https://careers.aramark.com/job/housekeeping-coordinator/mobeetie-tx/684153/",
-      "id": "aramark-caprock-684153",
+      "id": "aramark-caprock-690889",
       "region": "TX",
-      "title": "Housekeeping Coordinator",
+      "title": "Retail Sales Worker",
       "employer": "Aramark Nexus · Caprock",
       "location": "Mobeetie, TX",
-      "url": "https://careers.aramark.com/job/housekeeping-coordinator/mobeetie-tx/684153/",
+      "url": "https://aramarkcareers.com/UnitedStates/job/Pampa-Retail-Sales-Worker-Aramark-Nexus-Caprock-TX-79065/1451407700/",
+      "source": "https://aramarkcareers.com/UnitedStates/job/Pampa-Retail-Sales-Worker-Aramark-Nexus-Caprock-TX-79065/1451407700/",
+      "checked": "2026-12-26",
+      "state": "listed",
       "pay": [
-        24,
-        24
+        19,
+        19
       ],
-      "rent": [
-        0,
-        0,
-        "month"
-      ],
-      "housing": "Eligible staff receive a free private room and three meals daily. Verify eligibility and room date first.",
-      "terms": "Full-time coordination and scheduling. Listed in the hourly and seasonal category. Ask about duration and hours.",
-      "requirements": "Proficiency in Excel, Outlook and Word plus scheduling, reporting and room inspections. Hotel systems experience preferred.",
-      "specialty": true,
-      "full_time": true
+      "housing": "Free on-site housing and meals.",
+      "terms": "Retail operations; hours and start date not stated.",
+      "requirements": "Customer service, register operation and stocking."
     },
     {
-      "state": "check",
+      "id": "sugarbush-jr129506",
+      "region": "NE",
+      "title": "Facilities Technician",
+      "employer": "Sugarbush Resort",
+      "location": "Warren, VT",
+      "url": "https://alterra.wd1.myworkdayjobs.com/SugarbushResort/job/Warren-VT/Facilities-Technician_JR129506",
+      "source": "https://alterra.wd1.myworkdayjobs.com/SugarbushResort/job/Warren-VT/Facilities-Technician_JR129506",
       "checked": "2026-12-26",
-      "source": "https://www.golden-eagle.com/contact-us/employment/",
-      "housing_url": "https://www.golden-eagle.com/contact-us/employment/",
-      "id": "golden-eagle-housekeeping",
-      "region": "MW",
-      "title": "Housekeeping and Front Desk",
-      "employer": "Golden Eagle Lodge",
-      "location": "Grand Marais, MN",
-      "url": "https://www.golden-eagle.com/contact-us/employment/online-application/",
-      "pay": null,
-      "rent": [
-        5,
-        5,
-        "day"
+      "state": "listed",
+      "pay": [
+        22,
+        24
       ],
-      "housing": "Staff house for $5 per day, utilities and internet included. Confirm availability.",
-      "terms": "Employer lists the role and describes five typical eight-hour shifts per week. Verify winter vacancy, wage, first shift and housing before travel.",
-      "requirements": "Must bring a vehicle. Three work references and a pre-offer background check."
+      "housing": "Employee housing subject to availability.",
+      "terms": "Full-time year-round repairs and upkeep.",
+      "requirements": "GED or equivalent, valid license, clean driving record, lifting over 50 lb.",
+      "full_time": true,
+      "permanent": true
+    },
+    {
+      "id": "coraltree-14287",
+      "region": "RM",
+      "title": "Maintenance Technician",
+      "employer": "CoralTree Residences Snowmass",
+      "location": "Snowmass Village, CO",
+      "url": "https://careers-coraltreehospitality.icims.com/jobs/14287/maintenance-technician-%28housing-available%29/job",
+      "source": "https://careers-coraltreehospitality.icims.com/jobs/14287/maintenance-technician-%28housing-available%29/job",
+      "checked": "2026-12-26",
+      "state": "listed",
+      "pay": [
+        23,
+        25
+      ],
+      "housing": "Housing advertised; terms unknown.",
+      "terms": "General property maintenance; closes earlier if filled.",
+      "requirements": "GED or equivalent or vocational training, basic mechanical skills, lifting up to 70 lb.",
+      "deadline": "2027-01-01"
+    },
+    {
+      "id": "crystal-lodge-attendant-77768765650936518",
+      "region": "PAC",
+      "title": "Lodge Attendant",
+      "employer": "Crystal Mountain",
+      "location": "Crystal, WA",
+      "url": "https://jobs.alterramtnco.com/crystal-mountain/job/lodge-attendant-winter/77768765650936518",
+      "source": "https://jobs.alterramtnco.com/crystal-mountain/job/lodge-attendant-winter/77768765650936518",
+      "checked": "2026-12-26",
+      "state": "listed",
+      "pay": [
+        20,
+        22
+      ],
+      "housing": "Housing eligible; availability and rates unknown.",
+      "terms": "Winter custodial work.",
+      "requirements": "Physical stamina and cold-weather work."
     }
   ]
 }
