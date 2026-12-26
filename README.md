@@ -50,3 +50,18 @@ Gmail links open a search. Delivery and employer replies require a separate chec
 Use ?view=forms, ?view=mail and ?view=receipts to open separate private tracker filters.
 Opening these links while signed out only offers the sign-in control and device-local records.
 Run node --test tests/board.test.js for the navigation and private-state checks.
+
+### Quick-pay local work and form assistance
+
+Use `?view=cash` for recently listed local jobs with explicit quick starts or
+advertised daily/weekly pay. A read-only Diverse Staffing public job feed checks
+seven nearby places every six hours, requiring an explicit Indiana location,
+hourly pay and weekly payroll statement. Verify shift availability, screening,
+first payday and transportation costs; weekly payroll is not immediate cash.
+
+Private application drafts now include a “Find an answer for any form field”
+helper. Paste one question, review the suggested answer, then copy manually.
+The Company proxies to the Filler using the existing private session; no AI
+calls, submission, employer requests, or extra storage. Screening questions and
+unknown or ambiguous fields are left for the applicant. Deploy Filler first,
+then Company, then Finder. Old drafts and the copy list continue to work.

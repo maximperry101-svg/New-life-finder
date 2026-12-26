@@ -25,7 +25,7 @@ BLOCKED_TITLE = ["vice president","director","counsel","attorney","product manag
 ENGINEER_OK = ["maintenance engineer","building engineer","facilities engineer"]
 TRADE_TERMS = ["painter","painting","maintenance","facilities","warehouse","manufacturing",
  "production","assembler","deckhand","ranch","custodian","janitor","grounds","lodge",
- "resort","hotel","housekeeping","groundskeeper","laborer","construction","renovation",
+ "resort","hotel","housekeeping","groundskeeper","laborer","general labor","construction","renovation",
  "drywall","framing","flooring","forklift","material handler","seasonal","crew",
  "handyman","apartment","make ready","turn technician","hospitality","kitchen",
  "dishwasher","laundry","caretaker","property"]
@@ -36,7 +36,8 @@ HOUSING_TERMS = ["employee housing","housing provided","housing available","staf
  "dorm","bunkhouse","room and board","live on site","live-on-site","on-site housing",
  "lodging provided","housing listed by upstream scout"]
 LOCAL_TERMS = ["indianapolis","carmel","fishers","greenwood","lawrence","beech grove",
- "speedway","plainfield","avon","brownsburg","noblesville","cicero"]
+ "speedway","plainfield","avon","brownsburg","noblesville","cicero","westfield",
+ "whitestown","zionsville","mccordsville","fortville","sheridan","broad ripple","castleton"]
 NAMES=dict(zip(CODES,REGIONS))
 TRANSFER=("valet","stocker","merchandiser","dog sledding guide","retail sales worker","retail associate","detailer","host / hostess","barista","busser","porter","guest services","front desk","attendant","estimator","estimating","takeoff","apprentice","trainee",
           "coordinator","operations associate","customer support","customer service","dispatcher","hat maker",
@@ -149,6 +150,20 @@ def gate(j):
     return stop
 
 
+def pay_timing(j):
+    """Recognize only explicit payroll language; never promise first payday."""
+    text = LOWERED(j.get("payroll"))
+    if not text or re.search(r"\b(?:confirm|ask|unknown|may|might|eligible|eligibility|up to|after first|not|if|check|verify)\b|\?", text):
+        return "unknown"
+    if re.search(r"\b(?:same[ -]day|daily|next[ -]day) (?:pay|payroll|payment)\b|^(?:daily|same[ -]day|next[ -]day)$", text):
+        return "daily"
+    if re.search(r"\b(?:bi[ -]?weekly|every (?:two|2) weeks|semi[ -]?monthly|twice a month)\b", text):
+        return "other"
+    if re.search(r"\b(?:weekly|every week|paid every friday)\b", text):
+        return "weekly"
+    return "unknown"
+
+
 def rank(j,today):
     desc=LOWERED(j["description"])
     title=LOWERED(j["title"])
@@ -228,6 +243,8 @@ def rank(j,today):
     if group=="matches" and j.get("specialty"):score=min(74,score)
     if group=="matches" and j.get("fees") is None:score=min(84,score)
     j.update(score=score,breakdown=rating,group=group,missing=flags,arrival_cost="unverified",
+             pay_timing=pay_timing(j),
+             local_cash=bool(local and state=="listed" and not outdated and not (start and start<today) and not later and j.get("url") and ((j.get("start")=="ASAP" or (start and 0<=(start-today).days<=14)) or pay_timing(j) in ("daily","weekly"))),
              soon=bool(not outdated and not later and (j.get("start")=="ASAP" or (start and 0<=(start-today).days<=14))),
              tier="Priority review" if score>=85 else "Prepare" if score>=75 else "Investigate" if score>=65 else "Research")
     return j
