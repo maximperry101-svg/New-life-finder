@@ -1,0 +1,31 @@
+# New Life Finder
+
+Open the [mobile board](https://new-life-finder-production.up.railway.app/). The Filler root
+and the Company's /new-life route return here. Keep this origin when using browser-only saves.
+
+## Data flow
+
+The two-hour regional scout and the daily financial review update only
+[regional-feed/openings.json](https://github.com/maximperry101-svg/New-life-finder/blob/regional-feed/openings.json).
+This public file contains employer details only. The company worker checks it every ten minutes
+and keeps its last valid snapshot on the volume. Finder refreshes from the company every three minutes,
+falls back to the direct public report and keeps stale rows under Verify first.
+A report is stale after five hours. Coverage counts areas searched, separately from the number of usable leads.
+Jobicy and Remotive are credited under Remote leads. Optional comma-separated GREENHOUSE_BOARDS
+and SCOUT_FEEDS add validated employer board handles and trusted public JSON job feeds.
+Do not add secrets to feed URLs. Private profile data belongs only in Filler and encrypted Company storage.
+
+## Operations
+
+Run python -m unittest discover -s tests and node --check board.js. Serve main:app with uvicorn on port 8000.
+Use /health, /api/opportunities and the coverage button to check source age, worker connectivity and errors.
+Use POST /score for manual review. The read-only public board never issues or returns application packets.
+A one-use code or the owner's Filler WORKER_TOKEN establishes a secure same-origin session for 30 days.
+Sign out on shared devices. Maybe and No work locally when signed out. Signed-in saves and generated packets
+persist on the company volume. Do not change NL_ENCRYPTION_KEY without migrating the encrypted records.
+
+The ranking uses housing 30, fit 25, pay and advancement 20, start 15, stability 10.
+The rent comparison uses the high posted rent and a 35-hour illustration at the low wage.
+It does not guarantee hours or a bed. The budget uses editable scenarios. Verify every assumption.
+Submit on the employer site and record the employer's confirmation manually. No sending, paid AI,
+automated employer form interaction or live trading is required for New Life.

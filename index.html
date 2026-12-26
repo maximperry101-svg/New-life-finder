@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103e3c">
+<title>New Life · National job search</title>
+<link rel="stylesheet" href="/board.css"><script src="/board.js" defer></script>
+</head>
+<body>
+<header><div class="wrap line">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="#b9f5db" stroke-width="1.4" fill="none"/><path d="M22 7 19 19 10 25 13 13Z" fill="#e3f8ac"/><path d="M13 13 19 19 10 25Z" fill="#56b797"/></svg>New Life</div>
+<button class="slim" id="account">Sign in</button></div>
+<div class="wrap hero">
+<div class="eyebrow">Nationwide job search</div>
+<h1 id="title">Jobs with housing</h1>
+<div class="line"><button id="coverage" class="quiet">Checking regions…</button><button id="refresh" class="quiet">Refresh ↻</button></div>
+<div id="alert" role="status"></div>
+</div></header>
+<main class="wrap">
+<nav aria-label="Board"><button id="searchTab" class="active">Search</button><button id="savedTab">Saved</button><button id="budgetTab">Budget</button><button id="add">+ Add job</button></nav>
+<section id="search">
+<div class="line filters">
+<select id="category" aria-label="Job group"></select><select id="region" aria-label="Region"><option value="">All regions</option></select>
+</div>
+<div class="line sub"><span id="summary" aria-live="polite"></span><button id="hidden" class="link">Show hidden</button></div>
+<div id="listing" class="cards"></div>
+<div id="extras"></div>
+</section>
+<p class="foot">Housing is advertised, never reserved by this app. Get a written offer, confirmed room, cash through payday and a backup plan before traveling.</p>
+</main>
+<dialog id="modal"><div class="modalbar line"><strong id="dialogTitle"></strong><button id="close" aria-label="Close">×</button></div><section id="content"></section></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>

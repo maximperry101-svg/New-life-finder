@@ -1,0 +1,84 @@
+import copy
+import json
+import unittest
+from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock, patch
+
+import httpx
+from fastapi.testclient import TestClient
+import main
+from match import combine, normalize, safe_url, LOCAL
+
+TODAY=datetime.now(LOCAL).date()
+TS=datetime.now(timezone.utc).isoformat()
+ROW={"employer":"Lodge","title":"Facilities Maintenance","location":"Salida, CO","checked":str(TODAY),"state":"listed",
+     "region":"RM","housing":"Staff room", "url":"https://example.org/jobs","rent":[200,300,"fortnight"],"pay":[20,23],
+     "terms":"Permanent maintenance","requirements":"GED. CDL preferred.","permanent":True,"full_time":True}
+FEED={"version":1,"regions":list(main.NAMES),"as_of":TS,"jobs":[ROW]}
+
+class Finder(unittest.TestCase):
+    def setUp(self):
+        p=patch.dict(main.state,regional=copy.deepcopy(FEED),engine="running",via="company")
+        p.start();self.addCleanup(p.stop)
+        self.client=TestClient(main.app,base_url="https://testserver")
+    def test_coverage_not_inferred(self):
+        data=main.opportunities()
+        self.assertEqual(len(data["coverage"]),7)
+        self.assertEqual(sum(data["regions"].values()),1)
+        self.assertEqual(data["jobs"][0]["monthly_rent"],650)
+        self.assertEqual(data["jobs"][0]["pay"],"$20–$23/hr")
+        self.assertEqual(data["jobs"][0]["company"],"Lodge")
+        self.assertEqual(data["jobs"][0]["group"],"matches")
+    def test_same_portal_different_jobs(self):
+        jobs,_,dups=combine([("scout",[ROW,{**ROW,"url":ROW["url"]+"?utm_source=1"},{**ROW,"title":"Maintenance Crew"}])])
+        self.assertEqual((len(jobs),dups),(2,1))
+    def test_reject_unsafe_expired_and_ineligible(self):
+        for u in ("javascript:alert(4)","https://foo@bar.com","https://indeed.com/f","http://bad.org","https://127.0.0.1/job","https://test.org/?token=foo"):
+            self.assertFalse(safe_url(u))
+        for change in ({"state":"closed"},{"end":str(TODAY-timedelta(days=1))},{"title":"Software Developer"},
+                       {"requirements":"Current CDL required."},{"title":"Sales Manager"},{"terms":"Commission only"}):
+            self.assertIsNone(normalize({**ROW,**change}),str(change))
+    def test_uncertain_housing(self):
+        for text in ["No employee housing.","Maintenance of employee housing","Staff housing is not provided"]:
+            j=normalize({**ROW,"housing":None,"terms":text})
+            self.assertFalse(j["housing_signal"])
+            self.assertIsNone(j["monthly_rent"])
+            self.assertEqual(j["group"],"check")
+        self.assertIsNone(normalize({**ROW,"rent":None})["monthly_rent"])
+        self.assertEqual(normalize({**ROW,"rent":[0,0,"week"]})["monthly_rent"],0)
+    def test_hold_later_or_unverified(self):
+        for change in ({"state":"check"},{"checked":str(TODAY-timedelta(days=9))},{"pay":None}):
+            self.assertEqual(normalize({**ROW,**change})["group"],"check")
+        self.assertEqual(normalize({**ROW,"start":str(TODAY+timedelta(days=90))})["group"],"later")
+        main.state["regional"]["as_of"]=(datetime.now(timezone.utc)-timedelta(hours=6)).isoformat()
+        self.assertTrue(main.opportunities()["stale"])
+        self.assertEqual(main.opportunities()["jobs"][0]["group"],"check")
+    def test_remote_and_local(self):
+        self.assertEqual(normalize({**ROW,"location":"USA","source":"Jobicy"},"remote")["group"],"remote")
+        self.assertIsNone(normalize({**ROW,"location":"France"},"remote"))
+        self.assertEqual(normalize({**ROW,"location":"Carmel, IN","housing":None})["group"],"local")
+        self.assertEqual(normalize({**ROW,"location":"Carmel, CA","housing":None})["group"],"check")
+    def test_manual(self):
+        body={"title":"Maintenance Worker","company":"Farm","pay":"$20/hr","location":"Salida, CO","housing":"Staff housing"}
+        response=self.client.post("/score",json=body).json()
+        self.assertEqual(response["job"]["hourly"],20)
+        self.assertEqual(response["job"]["group"],"check")
+    def test_no_session_leaks(self):
+        r=self.client.get("/api/owner/profile",headers={"X-New-Life":"board"})
+        self.assertEqual(r.status_code,401)
+        response=httpx.Response(200,json={"session":"12345."+"a"*64})
+        with patch.object(main,"forward",AsyncMock(return_value=response)):
+            r=self.client.post("/api/owner/login",json={"code":"abc"},headers={"X-New-Life":"board"})
+            self.assertEqual(r.json(),{"ok":True})
+            self.assertIn("HttpOnly",r.headers["set-cookie"])
+            self.assertIn("Secure",r.headers["set-cookie"])
+            self.assertEqual(self.client.get("/api/owner/profile",headers={"X-New-Life":"board","Sec-Fetch-Site":"cross-site"}).status_code,403)
+    def test_recovery(self):
+        import asyncio
+        with patch.object(main,'fetch',AsyncMock(side_effect=[ValueError(),FEED])):
+            asyncio.run(main.refresh())
+            self.assertEqual(main.state["via"],"scout fallback")
+        with patch.object(main,'fetch',AsyncMock(side_effect=ValueError())):
+            asyncio.run(main.refresh())
+            self.assertEqual(main.opportunities()["regional_received"],1)
+            self.assertIn("Showing the last good report",main.opportunities()["errors"])
