@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T13:03:06Z",
+  "as_of": "2026-12-26T14:58:09.144Z",
   "regions": [
     "MW",
     "TX",
@@ -12,41 +12,29 @@
   ],
   "jobs": [
     {
-      "id": "aramark-hereford-691879",
+      "id": "aramark-caprock-690919",
       "region": "TX",
-      "title": "General Maintenance Technician",
-      "employer": "Aramark Nexus",
-      "location": "Hereford, TX",
-      "url": "https://careers.aramark.com/job/general-maintenance-technician-aramark-nexus-hereford-tx/hereford-tx/691879/",
-      "source": "https://careers.aramark.com/job/general-maintenance-technician-aramark-nexus-hereford-tx/hereford-tx/691879/",
-      "checked": "2026-12-26",
-      "state": "check",
-      "pay": [
-        28,
-        28
-      ],
-      "housing": null,
-      "terms": "Targeted mid-January 2027 start; employee lodging not stated.",
-      "requirements": "General building repairs, basic plumbing, electrical and HVAC knowledge; reliable transportation."
-    },
-    {
-      "id": "aramark-caprock-693009",
-      "region": "TX",
-      "title": "Uniform Attendant",
+      "title": "Retail Sales Stocker",
       "employer": "Aramark Nexus · Caprock",
       "location": "Mobeetie, TX",
-      "url": "https://aramarkcareers.com/UnitedStates/job/Pampa-Uniform-Attendant-Aramark-Nexus-Caprock-TX-79065/1456304100/",
-      "source": "https://aramarkcareers.com/UnitedStates/job/Pampa-Uniform-Attendant-Aramark-Nexus-Caprock-TX-79065/1456304100/",
+      "url": "https://careers.aramark.com/job/retail-sales-stocker-aramark-nexus/pampa-tx/690919/",
+      "source": "https://careers.aramark.com/job/retail-sales-stocker-aramark-nexus/pampa-tx/690919/",
       "checked": "2026-12-26",
-      "state": "check",
+      "state": "listed",
       "pay": [
         18,
         18
       ],
       "housing": "Free on-site lodging and meals.",
-      "terms": "Full-time uniform inventory and laundry duties.",
-      "requirements": "Diploma or equivalent, basic hand and machine sewing required, computer skills, lift 50 lb.",
-      "full_time": true
+      "terms": "Hourly seasonal retail inventory and stocking; start date and hours not stated.",
+      "requirements": "Inventory organization, customer service and physical stocking duties.",
+      "permanent": false,
+      "rent": [
+        0,
+        0,
+        "month"
+      ],
+      "housing_url": "https://careers.aramark.com/job/retail-sales-stocker-aramark-nexus/pampa-tx/690919/"
     }
   ]
 }
