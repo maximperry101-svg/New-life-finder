@@ -246,7 +246,7 @@ def opportunities():
     return dict(_snapshot)
 
 # Optional public JSON feeds from regional scouts. Only job listing data is accepted.
-SCOUT_FEEDS = os.getenv("SCOUT_FEEDS","").split(",")
+SCOUT_FEEDS = os.getenv("SCOUT_FEEDS","https://autonomous-company-production-e8363eeb.up.railway.app/api/new-life/opportunities?limit=200").split(",")
 REGIONS = {
 "Midwest/Great Lakes":"IL IN IA KS MI MN MO NE ND OH SD WI",
 "Texas/Gulf":"TX LA MS AL",
@@ -273,5 +273,8 @@ def scout_rows(errors):
             for row in rows:
                 if not isinstance(row,dict): continue
                 j={k:str(row.get(k) or "")[:16000] for k in ("title","company","location","description","pay","url")}
+                if row.get("status") in ("rejected","expired","closed","dismissed"): continue
+                if row.get("housing"): j["description"] += " Employee housing listed by upstream scout; verify with employer."
+                if row.get("salary_min"): j["pay"] = str(row["salary_min"])+" "+str(row.get("salary_period",""))
                 if j["title"] and j["url"].startswith("https://"): yield j
         except Exception as e: errors.append("Regional feed: "+type(e).__name__)
