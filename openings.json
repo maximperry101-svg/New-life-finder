@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T01:51:40Z",
+  "as_of": "2026-12-26T05:00:41Z",
   "regions": [
     "MW",
     "TX",
@@ -231,6 +231,44 @@
       "housing": null,
       "terms": "Seasonal, dates and wages not stated. References to repairing staff housing do not establish a housing benefit.",
       "requirements": "Prior maintenance experience preferred. Flexible schedule including weekends and evenings."
+    },
+    {
+      "id": "antlers-vail-maintenance",
+      "region": "RM",
+      "title": "Maintenance Technician",
+      "employer": "Antlers at Vail",
+      "location": "Vail, CO",
+      "url": "https://antlersvail.com/join-our-team/",
+      "source": "https://antlersvail.com/join-our-team/",
+      "checked": "2026-12-26",
+      "state": "listed",
+      "pay": [
+        22,
+        24
+      ],
+      "housing": "Employee housing may be available; rent unknown.",
+      "terms": "Full-time year-round. Apply by résumé using instructions on employer page.",
+      "requirements": "One to two years similar experience; building systems, nights or weekends, lift 50 lb.",
+      "full_time": true,
+      "permanent": true
+    },
+    {
+      "id": "sunday-river-24376",
+      "region": "NE",
+      "title": "Facilities Maintenance Technician",
+      "employer": "Sunday River",
+      "location": "Newry, ME",
+      "url": "https://careers.boyneresorts.com/sundayriver/jobs/24376?lang=en-us",
+      "source": "https://careers.boyneresorts.com/sundayriver/jobs/24376?lang=en-us",
+      "checked": "2026-12-26",
+      "state": "check",
+      "pay": [
+        18,
+        20
+      ],
+      "housing": "Eligible for affordable staff housing; rate unknown.",
+      "terms": "Winter seasonal; full-time or part-time. Posted December 15; direct page access could not be confirmed.",
+      "requirements": "GED or diploma; one year relevant experience preferred."
     }
   ]
 }
