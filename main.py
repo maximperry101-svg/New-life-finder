@@ -214,6 +214,7 @@ def opportunities():
     checked=0
     entries={j["id"]:j for j in feed.get("jobs",[]) if isinstance(j.get("id"),str)}
     for j in jobs:
+        if s["engine"]=="paused":j["local_cash"]=False
         if j["origin"]!="scout":continue
         entry=entries.get(j["id"]) if isinstance(j.get("id"),str) else None
         result=s["postings"].get(identity(entry)) if entry else None
