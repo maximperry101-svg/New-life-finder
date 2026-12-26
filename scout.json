@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T19:02:47.727Z",
+  "as_of": "2026-12-26T21:02:54.982Z",
   "regions": [
     "MW",
     "TX",
@@ -12,44 +12,27 @@
   ],
   "jobs": [
     {
-      "id": "powdr-jr6678",
+      "id": "force-4324472",
       "region": "PAC",
-      "title": "Indoor Operations Crew Member",
-      "employer": "POWDR",
-      "location": "Truckee, CA",
-      "url": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Truckee-CA-Woodward-TahoeBoreal/Soda-Springs-Indoor-Operations-Crew-Member---Housing-Available_JR6678",
-      "source": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Truckee-CA-Woodward-TahoeBoreal/Soda-Springs-Indoor-Operations-Crew-Member---Housing-Available_JR6678",
+      "title": "Traveling Conveyor Installation Technician",
+      "employer": "Force Building Services",
+      "location": "Beaverton, OR",
+      "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472/c25fc116-830e-45c1-aba1-3cb1988e49ee",
+      "source": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472/c25fc116-830e-45c1-aba1-3cb1988e49ee",
       "checked": "2026-12-26",
       "state": "check",
       "pay": [
-        18,
-        18
+        24,
+        28
       ],
-      "housing": "Employee housing advertised starting at $325/month; availability and upper rate unknown.",
-      "terms": "Seasonal full-time or part-time; employer ATS indexed, live application availability unconfirmed. Posted 30+ days ago.",
-      "requirements": "Guest services, rentals or retail; no experience required.",
+      "housing": "Company-paid hotel during project assignments; daily per diem.",
+      "terms": "Immediate hiring advertised; seasonal full-time, weekly pay, company-paid travel. Posting date and cutoff not stated; confirm first night, card holds and gaps between projects.",
+      "requirements": "Construction or mechanical experience preferred; technical diagrams, valid license with clean record, background and drug screening, lift 50 lb.",
+      "full_time": true,
       "permanent": false,
-      "training": true
-    },
-    {
-      "id": "powdr-jr6679",
-      "region": "PAC",
-      "title": "Mountain Operations Crew Member",
-      "employer": "POWDR",
-      "location": "Truckee, CA",
-      "url": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Soda-Springs-Mountain-Operations-Crew-Member---Housing-Available_JR6679",
-      "source": "https://powdr.wd12.myworkdayjobs.com/en-US/POWDR_Careers/job/Soda-Springs-Mountain-Operations-Crew-Member---Housing-Available_JR6679",
-      "checked": "2026-12-26",
-      "state": "check",
-      "pay": [
-        18,
-        18
-      ],
-      "housing": "Employee housing advertised starting at $325/month; availability and upper rate unknown.",
-      "terms": "Seasonal full-time or part-time; employer ATS indexed, live application availability unconfirmed. Posted 30+ days ago.",
-      "requirements": "Outdoor operations, guest service, lifting up to 50 lb; no experience required.",
-      "permanent": false,
-      "training": true
+      "start": "ASAP",
+      "lodging_mode": "paid_hotel",
+      "payroll": "Weekly"
     }
   ]
 }
