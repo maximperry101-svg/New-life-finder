@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T18:57:25.603Z",
+  "as_of": "2026-12-27T20:56:28.021Z",
   "regions": [
     "MW",
     "TX",
@@ -12,26 +12,21 @@
   ],
   "jobs": [
     {
-      "id": "dsv-sterling-135946",
-      "region": "NE",
-      "title": "Driver Helper (Travel)",
-      "employer": "DSV",
-      "location": "Sterling, VA",
-      "url": "https://www.dsv.com/en/careers/job-search/joboffer/v2/driver-helper-travel-sterling-135946-en_US",
-      "source": "https://www.dsv.com/en/careers/job-search/joboffer/v2/driver-helper-travel-sterling-135946-en_US",
+      "id": "inproduction-tx-99f47c459e",
+      "region": "TX",
+      "title": "Construction Scaffolding Labor",
+      "employer": "InProduction",
+      "location": "Houston and Dallas-area, TX",
+      "url": "https://apply.workable.com/inproduction/j/99F47C459E",
+      "source": "https://apply.workable.com/inproduction/j/99F47C459E",
       "checked": "2026-12-27",
-      "state": "listed",
-      "pay": [
-        28,
-        30
-      ],
-      "housing": "Company-paid lodging during travel.",
-      "terms": "Assignments typically 1–2 weeks, sometimes 2–3. Paid orientation; lodging when applicable. Off-assignment housing, start and cutoff not stated.",
-      "requirements": "Frequent travel on short notice; physically demanding delivery and installation; 1–2 years similar experience preferred.",
+      "state": "check",
+      "pay": null,
+      "housing": "Employer arranges and provides shared hotel rooms during travel.",
+      "terms": "Full-time event construction; travel can exceed 90 days. Confirm active application, pay, start, cutoff, check-in costs and housing between projects.",
+      "requirements": "Scaffold assembly and dismantling, outdoor physical work and extensive travel; confirm full eligibility requirements.",
       "full_time": true,
-      "hours": 40,
-      "lodging_mode": "paid_hotel",
-      "payroll": "Biweekly; DailyPay options"
+      "lodging_mode": "unknown"
     }
   ]
 }
