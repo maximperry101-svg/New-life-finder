@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T20:56:28.021Z",
+  "as_of": "2026-12-27T23:01:27.671Z",
   "regions": [
     "MW",
     "TX",
@@ -12,21 +12,25 @@
   ],
   "jobs": [
     {
-      "id": "inproduction-tx-99f47c459e",
-      "region": "TX",
-      "title": "Construction Scaffolding Labor",
-      "employer": "InProduction",
-      "location": "Houston and Dallas-area, TX",
-      "url": "https://apply.workable.com/inproduction/j/99F47C459E",
-      "source": "https://apply.workable.com/inproduction/j/99F47C459E",
-      "checked": "2026-12-27",
       "state": "check",
+      "checked": "2026-12-27",
       "pay": null,
-      "housing": "Employer arranges and provides shared hotel rooms during travel.",
-      "terms": "Full-time event construction; travel can exceed 90 days. Confirm active application, pay, start, cutoff, check-in costs and housing between projects.",
-      "requirements": "Scaffold assembly and dismantling, outdoor physical work and extensive travel; confirm full eligibility requirements.",
+      "source": "https://renosys.com/careers/",
+      "housing_url": "https://renosys.com/careers/",
+      "id": "renosys-travel-liner",
+      "title": "Travel Liner Installer",
+      "employer": "RenoSys",
+      "location": "Nationwide travel · Indianapolis, IN base",
+      "region": "MW",
+      "url": "https://renosys.com/careers/",
+      "lodging_mode": "paid_hotel",
+      "housing": "Company pays for private hotel rooms on required trips and provides a daily meal allowance. Ask about the first night, card holds and days between assignments.",
+      "terms": "Year-round full-time traveling crew. Training, tools and PPE provided. Weekly payroll. Paid travel days when applicable. No guaranteed overtime or posted wage. Choose Travel Liner Installer on the company page.",
+      "requirements": "Valid driver’s license, nationwide travel, tape measure, basic math, ladders, lifting 50+ lb. Pool experience not required.",
+      "payroll": "Weekly",
+      "training": true,
       "full_time": true,
-      "lodging_mode": "unknown"
+      "permanent": true
     }
   ]
 }
