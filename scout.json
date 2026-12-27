@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T01:05:13.754Z",
+  "as_of": "2026-12-27T03:03:39.341Z",
   "regions": [
     "MW",
     "TX",
@@ -12,24 +12,25 @@
   ],
   "jobs": [
     {
-      "id": "cm-dredging-shoreman-1c78599da0",
-      "region": "SE",
-      "title": "Shoreman",
-      "employer": "C&M Dredging Inc.",
-      "location": "Leesburg, FL; Tifton, GA; Southeast travel",
-      "url": "https://apply.workable.com/cand-m-dredging-inc/j/1C78599DA0",
-      "source": "https://apply.workable.com/cand-m-dredging-inc/j/1C78599DA0",
+      "id": "culver-travel-warehouse-installer",
+      "region": "TX",
+      "title": "Traveling Warehouse Installation Technician",
+      "employer": "Culver Equipment LLC",
+      "location": "El Paso, TX; nationwide travel",
+      "url": "https://www.culvereq.com/careers/",
+      "source": "https://www.indeed.com/viewjob?jk=866baf796fe881bb",
       "checked": "2026-12-26",
       "state": "check",
       "pay": [
-        18,
-        20
+        20,
+        22
       ],
-      "housing": "Employer advertises fully paid travel and lodging plus meal allowance.",
-      "terms": "Full-time; assignments up to 45 days. Extended project hours possible. Posting date, start, direct booking, check-in charges and lodging between assignments not stated.",
-      "requirements": "Valid driver license, lift 75 lb, outdoor and marine work; entry-level applicants welcome.",
+      "housing": "Employer advertisement states company books and pays hotels during projects, flights and local transportation.",
+      "terms": "Full-time permanent travel; projects typically 16–20 weeks. Employer ATS requires supported browser; vacancy, posting date, start, check-in conditions and lodging between projects or home breaks unconfirmed.",
+      "requirements": "GED or diploma, basic construction or assembly, hand and power tools, travel ID, smartphone, physical work and extended shifts.",
       "full_time": true,
-      "lodging_mode": "unknown"
+      "permanent": true,
+      "lodging_mode": "paid_hotel"
     }
   ]
 }
