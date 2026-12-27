@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T13:05:21.354Z",
+  "as_of": "2026-12-27T15:04:07.871Z",
   "regions": [
     "MW",
     "TX",
@@ -12,28 +12,23 @@
   ],
   "jobs": [
     {
-      "id": "force-building-services-4324472",
-      "region": "PAC",
-      "title": "Traveling Conveyor Installation Technician",
-      "employer": "Force Building Services",
-      "location": "Beaverton, OR; nationwide travel",
-      "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472",
-      "source": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472",
+      "id": "antlers-vail-maintenance",
+      "region": "RM",
+      "title": "Maintenance Technician",
+      "employer": "Antlers at Vail",
+      "location": "Vail, CO",
+      "url": "https://antlersvail.com/join-our-team/",
+      "source": "https://antlersvail.com/join-our-team/",
       "checked": "2026-12-27",
       "state": "listed",
       "pay": [
-        24,
-        28
+        22,
+        24
       ],
-      "housing": "Company-paid hotels during project assignments.",
-      "terms": "Temporary/seasonal; paid travel and daily per diem. Posting date, cutoff, first-night and between-project lodging not stated.",
-      "requirements": "Construction or mechanical experience preferred; read diagrams, valid license and clean driving record, background and drug screening, lift 50 lb.",
-      "full_time": true,
-      "permanent": false,
-      "hours": 40,
-      "start": "ASAP",
-      "lodging_mode": "paid_hotel",
-      "payroll": "Weekly"
+      "housing": "Employee housing may be available; rent and availability unconfirmed.",
+      "terms": "Year-round; posting date, cutoff and start date not stated. Apply via employer careers page instructions.",
+      "requirements": "1–2 years similar experience; building systems knowledge, lift 50 lb, nights/weekends.",
+      "full_time": true
     }
   ]
 }
