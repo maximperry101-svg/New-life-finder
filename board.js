@@ -50,6 +50,7 @@ const shortcuts={soon:'Start soon',free:'No rent',travel:'Travel crews',cash:'Fa
 const groupNames={matches:'Best matches',...shortcuts,check:'Verify first',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'};
 const lodgingLabels={paid_hotel:'Paid hotel',reimbursed:'Reimbursed',allowance:'Allowance',unknown:'Confirm costs'};
 function inGroup(j,g){
+  if((g==='soon'||g==='free'||g==='cash')&&j.recheck_required)return false;
   if(g==='soon')return j.soon&&j.housing_signal&&!j.remote&&j.group!=='later';
   if(g==='free')return j.housing_signal&&j.monthly_rent===0&&!j.lodging_mode;
   if(g==='travel')return !!j.lodging_mode&&!j.remote;
@@ -240,6 +241,7 @@ function card(j){
     }
   }
   if(j.posting_seen)a.append(el('small','Employer page checked · '+dateText(j.posting_seen)));
+  if(j.recheck_required)a.append(el('p','Recheck this posting with the employer before making plans.','warn'));
   if(j.local_cash)a.append(el('p',j.pay_timing==='daily'?'Same/next-day pay advertised · confirm first deposit':j.pay_timing==='weekly'?'Weekly pay advertised · confirm first deposit':'Fast start indicated · confirm first payday','tag'));
   if(j.housing)a.append(el('p',j.housing,'housing'));
   if(!j.housing&&!j.remote&&j.group!=='local')a.append(el('p','Employer housing needs confirmation.','dim'));

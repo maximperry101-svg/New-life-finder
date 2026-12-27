@@ -209,3 +209,37 @@ class Finder(unittest.TestCase):
         self.assertEqual(job['pay_timing'],'weekly');self.assertTrue(job['local_cash'])
         for bad in [html.replace('Indianapolis, IN','Indianapolis, IL'),html.replace('Paid every week.','Ask about pay.'),html.replace(' per hour',''), html+'<p>Position is filled</p>']:
             self.assertEqual(records([{**row,'content':{'rendered':bad}}],TODAY),[])
+
+
+class ShortcutTests(unittest.TestCase):
+    def test_shortcuts_recheck_without_mutating_cached_ranking(self):
+        from verification import identity
+        row={**ROW,"id":"test-role","start":"ASAP","rent":[0,0,"month"]}
+        now=datetime.now(timezone.utc)
+        feed={**FEED,"jobs":[row]}
+        with patch.dict(main.state,regional=feed,engine="running",postings={},extras={},remote=[]):
+            def job():
+                return main.opportunities()["jobs"][0]
+            self.assertTrue(job()["soon"])
+            main.state["postings"]={identity(row):(now,"recheck")}
+            self.assertTrue(job()["recheck_required"])
+            self.assertEqual(job()["group"],"check")
+            self.assertFalse(job()["soon"])
+            self.assertEqual(job()["monthly_rent"],0)
+            feed["as_of"]=(now-timedelta(hours=6)).isoformat()
+            main.state["postings"]={}
+            self.assertFalse(job()["soon"])
+            main.state["postings"]={identity(row):(now,"posting found")}
+            self.assertFalse(job()["recheck_required"])
+            self.assertTrue(job()["soon"])
+            main.state["engine"]="paused"
+            self.assertFalse(job()["soon"])
+            self.assertTrue(job()["recheck_required"])
+
+    def test_unverified_asap_is_retained(self):
+        row={**ROW,"start":"ASAP","state":"check"}
+        with patch.dict(main.state,regional={**FEED,"jobs":[row]},engine="running",extras={},remote=[]):
+            job=main.opportunities()["jobs"][0]
+            self.assertTrue(job["recheck_required"])
+            self.assertFalse(job["soon"])
+            self.assertEqual(job["group"],"check")

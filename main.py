@@ -214,7 +214,9 @@ def opportunities():
     checked=0
     entries={j["id"]:j for j in feed.get("jobs",[]) if isinstance(j.get("id"),str)}
     for j in jobs:
-        if s["engine"]=="paused":j["local_cash"]=False
+        j["recheck_required"]=s["engine"]=="paused" or "Recheck posting" in j.get("missing",[])
+        if j["recheck_required"]:
+            j.update(local_cash=False,soon=False)
         if j["origin"]!="scout":continue
         entry=entries.get(j["id"]) if isinstance(j.get("id"),str) else None
         result=s["postings"].get(identity(entry)) if entry else None
@@ -228,9 +230,9 @@ def opportunities():
                 j["posting_seen"]=result[0].isoformat()
             if recheck:
                 j["missing"]=["Recheck employer link",*j.get("missing",[])]
-        if s["engine"]=="paused" or recheck or (stale and not found):
-            j["local_cash"]=False
-        if j["group"]=="matches" and (s["engine"]=="paused" or recheck or (stale and not found)):
+        if recheck or (stale and not found):
+            j.update(recheck_required=True,local_cash=False,soon=False)
+        if j["recheck_required"] and j["group"]=="matches":
             j.update(group="check",tier="Recheck")
     regions={k:sum(j["region"]==k and not j["remote"] for j in jobs) for k in NAMES.values()}
     return {"jobs":jobs,"postings_found":checked,"regions":regions,"coverage":coverage,"stale":stale,"updated":feed.get("as_of"),
