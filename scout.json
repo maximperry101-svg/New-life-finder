@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T17:00:52.497Z",
+  "as_of": "2026-12-27T18:57:25.603Z",
   "regions": [
     "MW",
     "TX",
@@ -12,23 +12,26 @@
   ],
   "jobs": [
     {
-      "id": "antlers-vail-maintenance",
-      "region": "RM",
-      "title": "Maintenance Technician",
-      "employer": "Antlers at Vail",
-      "location": "Vail, CO",
-      "url": "https://antlersvail.com/join-our-team/",
-      "source": "https://antlersvail.com/join-our-team/",
+      "id": "dsv-sterling-135946",
+      "region": "NE",
+      "title": "Driver Helper (Travel)",
+      "employer": "DSV",
+      "location": "Sterling, VA",
+      "url": "https://www.dsv.com/en/careers/job-search/joboffer/v2/driver-helper-travel-sterling-135946-en_US",
+      "source": "https://www.dsv.com/en/careers/job-search/joboffer/v2/driver-helper-travel-sterling-135946-en_US",
       "checked": "2026-12-27",
       "state": "listed",
       "pay": [
-        22,
-        24
+        28,
+        30
       ],
-      "housing": "Employee housing may be available; rent and availability unconfirmed.",
-      "terms": "Year-round; posting date, cutoff and start date not stated. Employer careers page provides application instructions.",
-      "requirements": "1–2 years similar experience; building systems knowledge, lift 50 lb, nights/weekends.",
-      "full_time": true
+      "housing": "Company-paid lodging during travel.",
+      "terms": "Assignments typically 1–2 weeks, sometimes 2–3. Paid orientation; lodging when applicable. Off-assignment housing, start and cutoff not stated.",
+      "requirements": "Frequent travel on short notice; physically demanding delivery and installation; 1–2 years similar experience preferred.",
+      "full_time": true,
+      "hours": 40,
+      "lodging_mode": "paid_hotel",
+      "payroll": "Biweekly; DailyPay options"
     }
   ]
 }
