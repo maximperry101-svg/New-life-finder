@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T10:58:38.078Z",
+  "as_of": "2026-12-27T13:05:21.354Z",
   "regions": [
     "MW",
     "TX",
@@ -12,25 +12,28 @@
   ],
   "jobs": [
     {
-      "id": "sunbelt-rentals-2026-16254",
-      "region": "SE",
-      "title": "Traveling Structure Builder",
-      "employer": "Sunbelt Rentals",
-      "location": "Pensacola, FL; nationwide travel",
-      "url": "https://careers.sunbeltrentals.com/traveling-structure-builder/job/P1-7076634-0",
-      "source": "https://careers.sunbeltrentals.com/traveling-structure-builder/job/P1-7076634-0",
+      "id": "force-building-services-4324472",
+      "region": "PAC",
+      "title": "Traveling Conveyor Installation Technician",
+      "employer": "Force Building Services",
+      "location": "Beaverton, OR; nationwide travel",
+      "url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472",
+      "source": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/4324472",
       "checked": "2026-12-27",
-      "state": "check",
+      "state": "listed",
       "pay": [
-        18.04,
-        25.93
+        24,
+        28
       ],
-      "housing": "Company covers hotels and travel during assignments.",
-      "lodging_mode": "paid_hotel",
-      "terms": "Two to three weeks on assignment, one week off at home; daily per diem. Posting date, cutoff, start and first-night arrangements not stated; off-week housing not covered by posting.",
-      "requirements": "Age 21+, valid license and safe driving record, drug and background screening, lift 50+ lb, basic tool skills; construction experience preferred.",
+      "housing": "Company-paid hotels during project assignments.",
+      "terms": "Temporary/seasonal; paid travel and daily per diem. Posting date, cutoff, first-night and between-project lodging not stated.",
+      "requirements": "Construction or mechanical experience preferred; read diagrams, valid license and clean driving record, background and drug screening, lift 50 lb.",
       "full_time": true,
-      "training": true
+      "permanent": false,
+      "hours": 40,
+      "start": "ASAP",
+      "lodging_mode": "paid_hotel",
+      "payroll": "Weekly"
     }
   ]
 }
