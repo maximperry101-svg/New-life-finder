@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-26T23:01:27.415Z",
+  "as_of": "2026-12-27T01:05:13.754Z",
   "regions": [
     "MW",
     "TX",
@@ -12,20 +12,23 @@
   ],
   "jobs": [
     {
-      "id": "nms-2026-31057",
-      "region": "AK",
-      "title": "Remote Kitchen Helper/Housekeeper",
-      "employer": "NMS",
-      "location": "Anchorage, AK",
-      "url": "https://careers.nmsusa.com/anchorage-ak/remote-kitchen-helperhousekeeper-seasonal-alyeska-pipeline-rotational/AC0A619CA4364ED688BCDE564E31AE77/job/",
-      "source": "https://careers.nmsusa.com/anchorage-ak/remote-kitchen-helperhousekeeper-seasonal-alyeska-pipeline-rotational/AC0A619CA4364ED688BCDE564E31AE77/job/",
+      "id": "cm-dredging-shoreman-1c78599da0",
+      "region": "SE",
+      "title": "Shoreman",
+      "employer": "C&M Dredging Inc.",
+      "location": "Leesburg, FL; Tifton, GA; Southeast travel",
+      "url": "https://apply.workable.com/cand-m-dredging-inc/j/1C78599DA0",
+      "source": "https://apply.workable.com/cand-m-dredging-inc/j/1C78599DA0",
       "checked": "2026-12-26",
       "state": "check",
-      "pay": null,
-      "housing": "Dormitory-style remote camp accommodation; cost not stated.",
-      "terms": "Seasonal rotational; now hiring advertised. Employer pays flights from Anchorage to camp; worker pays travel to Anchorage and pre-employment accommodation. Off-rotation lodging not stated. Direct page could not be reopened.",
-      "requirements": "12-hour shifts, physical fitness testing, lift 50 lb, English proficiency.",
-      "permanent": false,
+      "pay": [
+        18,
+        20
+      ],
+      "housing": "Employer advertises fully paid travel and lodging plus meal allowance.",
+      "terms": "Full-time; assignments up to 45 days. Extended project hours possible. Posting date, start, direct booking, check-in charges and lodging between assignments not stated.",
+      "requirements": "Valid driver license, lift 75 lb, outdoor and marine work; entry-level applicants welcome.",
+      "full_time": true,
       "lodging_mode": "unknown"
     }
   ]
