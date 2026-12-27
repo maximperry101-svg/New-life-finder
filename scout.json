@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T06:56:14.964Z",
+  "as_of": "2026-12-27T08:58:04.570Z",
   "regions": [
     "MW",
     "TX",
@@ -12,25 +12,26 @@
   ],
   "jobs": [
     {
-      "state": "check",
+      "id": "i5-design-build-72290",
+      "region": "PAC",
+      "title": "Traveling Specialty Installer",
+      "employer": "I-5 Design Build",
+      "location": "Lacey, WA; nationwide travel",
+      "url": "https://i-5designbuild.discovered.ai/job-details/72290",
+      "source": "https://i-5designbuild.discovered.ai/job-details/72290",
       "checked": "2026-12-27",
-      "pay": null,
-      "source": "https://renosys.com/careers/",
-      "housing_url": "https://renosys.com/careers/",
-      "id": "renosys-travel-liner",
-      "title": "Travel Liner Installer",
-      "employer": "RenoSys",
-      "location": "Nationwide travel · Indianapolis, IN base",
-      "region": "MW",
-      "url": "https://renosys.com/careers/",
+      "state": "check",
+      "pay": [
+        42,
+        50
+      ],
+      "housing": "Employer-paid hotels and transportation during project travel.",
       "lodging_mode": "paid_hotel",
-      "housing": "Company pays for private hotel rooms on required trips and provides a daily meal allowance. Ask about the first night, card holds and days between assignments.",
-      "terms": "Year-round nationwide travel; weekly payroll, meal per diem and paid travel days when applicable. Posting date, start, first-night and between-assignment lodging unconfirmed; third-party wages conflict.",
-      "requirements": "Valid driver license, tape measure, basic math, extensive travel, lifting 50+ lb; construction experience preferred.",
-      "payroll": "weekly",
-      "training": true,
+      "terms": "Full-time W-2; approximately 40 hours weekly. Posting date, cutoff, start, first-night check-in and lodging between projects not stated.",
+      "requirements": "Senior-level skilled commercial trade experience (8+ years), mechanical assembly from plans, tools and lifts, extensive travel, lifting 50 lb; related trade eligibility needs confirmation.",
       "full_time": true,
-      "permanent": true
+      "hours": 40,
+      "specialty": true
     }
   ]
 }
