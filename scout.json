@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "as_of": "2026-12-27T03:03:39.341Z",
+  "as_of": "2026-12-27T04:59:22.455Z",
   "regions": [
     "MW",
     "TX",
@@ -12,25 +12,46 @@
   ],
   "jobs": [
     {
-      "id": "culver-travel-warehouse-installer",
-      "region": "TX",
-      "title": "Traveling Warehouse Installation Technician",
-      "employer": "Culver Equipment LLC",
-      "location": "El Paso, TX; nationwide travel",
-      "url": "https://www.culvereq.com/careers/",
-      "source": "https://www.indeed.com/viewjob?jk=866baf796fe881bb",
+      "id": "breitenbush-general-maintenance",
+      "region": "PAC",
+      "title": "General Maintenance Technician",
+      "employer": "Breitenbush Hot Springs",
+      "location": "Detroit, OR",
+      "url": "https://breitenbush.com/employment",
+      "source": "https://www.coolworks.com/breitenbush-hot-springs/jobs",
       "checked": "2026-12-26",
       "state": "check",
       "pay": [
-        20,
-        22
+        15.55,
+        15.55
       ],
-      "housing": "Employer advertisement states company books and pays hotels during projects, flights and local transportation.",
-      "terms": "Full-time permanent travel; projects typically 16–20 weeks. Employer ATS requires supported browser; vacancy, posting date, start, check-in conditions and lodging between projects or home breaks unconfirmed.",
-      "requirements": "GED or diploma, basic construction or assembly, hand and power tools, travel ID, smartphone, physical work and extended shifts.",
+      "housing": "Employer advertises free housing, meals and utilities for staff.",
+      "terms": "Year-round; paid one-week working interview before offer. Posting date, current vacancy, interview lodging and move-in timing unconfirmed.",
+      "requirements": "Building and equipment repairs, snow removal, safety procedures and cooperative teamwork; confirm technical requirements.",
       "full_time": true,
       "permanent": true,
-      "lodging_mode": "paid_hotel"
+      "hours": 35,
+      "housing_url": "https://breitenbush.com/employment"
+    },
+    {
+      "id": "reich-douglas-rack-installer",
+      "region": "SE",
+      "title": "Rack Installer (Traveling)",
+      "employer": "Reich Installation Services",
+      "location": "Douglas, GA; nationwide travel",
+      "url": "https://www.reichinstallation.com/careers/",
+      "source": "https://www.indeed.com/viewjob?jk=744db692239a84e3",
+      "checked": "2026-12-26",
+      "state": "check",
+      "pay": [
+        18,
+        19
+      ],
+      "housing": "Employer advertises free room and board while traveling; role advertisement makes housing eligibility conditional.",
+      "terms": "Full-time travel. Specific employer vacancy, posting date, start, payment arrangement and lodging between assignments unconfirmed.",
+      "requirements": "Construction tools, nationwide travel, work at heights and lifting 50 lb.",
+      "full_time": true,
+      "lodging_mode": "unknown"
     }
   ]
 }
