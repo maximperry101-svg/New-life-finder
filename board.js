@@ -499,3 +499,69 @@ region.onchange=()=>{
 load();workspace().catch(()=>{owner=null;render()});
 setInterval(()=>{if(!document.hidden&&!$('modal').open)load()},180000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('modal').open)load()});
+
+/* Indiana claim preparation. No claimant identifiers or server writes. */
+function indianaClaim(){
+  const dwd='https://www.in.gov/dwd/indiana-unemployment/';
+  const key='nl.indiana.v1';
+  const state=local(key,{});
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Indiana/Indianapolis'}).format(new Date());
+  function sunday(date){
+    const d=new Date(date+'T12:00Z');
+    d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10)
+  }
+  function plus(date,n){
+    const d=new Date(date+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)
+  }
+  function check(id,title){
+    const b=el('button','','lite');b.type='button';
+    function paint(){b.textContent=(state[id]?'✓  ':'○  ')+title;b.setAttribute('aria-pressed',String(!!state[id]))}
+    b.onclick=()=>{state[id]=!state[id];if(!put(key,state))state[id]=!state[id];paint()};paint();return b
+  }
+  const phone=el('a','Call Indiana DWD · 800-891-6499','btn lite');phone.href='tel:+18008916499';
+  const weekly=box('details');
+  function week(start){
+    const id=key+'.'+start, rows=local(id,[]);
+    const [dateLabel,date]=input('Date completed',start===sunday(today)?today:start,'date');
+    date.min=start;date.max=plus(start,6)>today?today:plus(start,6);
+    const fields=['Activity and employer','Location','Contact name, phone, email or link'].map(t=>input(t));
+    const list=box('details');
+    function renderRows(){
+      list.replaceChildren(el('strong',rows.length+' activities logged'));
+      rows.forEach((r,i)=>list.append(detail(r[0]+' · '+r[1],el('p',r.slice(2).join(' · ')),btn('Remove entry',()=>{
+        if(confirm('Remove this entry from this browser?')&&put(id,rows.filter((_,n)=>n!==i))){rows.splice(i,1);renderRows()}
+      }))));
+    }
+    renderRows();
+    const next=btn('Next week',()=>week(plus(start,7)),'lite');next.disabled=start>=sunday(today);
+    weekly.replaceChildren(el('h3',start+' – '+plus(start,6)),box('action',btn('Previous week',()=>week(plus(start,-7)),'lite'),next),
+      list,dateLabel,...fields.map(f=>f[0]),btn('Log completed activity',()=>{
+        const row=[date.value,...fields.map(f=>f[1].value.trim())];
+        if(!date.checkValidity()||row.some(x=>!x))return say('Complete all fields using a date in this week through today.');
+        if(rows.some(r=>JSON.stringify(r)===JSON.stringify(row)))return say('This entry is already saved.');
+        if(put(id,[...rows,row])){rows.push(row);fields.forEach(f=>f[1].value='');renderRows();say('Activity saved in this browser.')}
+      },'primary'),btn('Download week as text',()=>{
+        download('work-search-'+start+'.txt',['Week of '+start+' through '+plus(start,6),'Date | Activity and employer | Location | Contact',...rows.map(r=>r.join(' | '))].join('\n'))
+      },'lite'),el('p','Voucher window for this week opens '+plus(start,7)+' and closes '+plus(start,13)+' at 8:59 p.m. Eastern. Check Uplink for your available weeks.','dim'),
+      check('voucher'+start,'I filed this week’s voucher in Uplink'));
+  }
+  week(sunday(today));
+  modal('Indiana unemployment',
+    el('p','File promptly. This checklist cannot submit a claim or determine eligibility. Enter ID, Social Security and payment details only on the state site.'),
+    link('Open Indiana DWD · File or resume ↗',dwd+'file/','btn primary'),
+    el('p','Progress and activity entries stay in this browser on this device. Download a copy each week. Clearing site data erases your records.','dim'),
+    el('h3','First claim'),
+    check('contact','Email, phone, address and valid ID ready'),
+    check('work','Employer name, mailing address, phone and dates ready'),
+    check('reason','Last day and reason work stopped verified'),
+    detail('Help with the separation question',el('p','Use the facts you can verify. Include your last shift, what the employer said, your attempts to get a schedule and any response. Keep texts and paystubs. If none of the choices fits, ask DWD before choosing.')),
+    detail('No reliable mailing address?',el('p','Ask DWD what to use for your residence and mailing address if you have no permanent address. Call weekdays 8 a.m. to 4:30 p.m. Eastern.'),phone),
+    check('filed','I submitted my initial claim in Uplink'),
+    el('h3','Weekly work search'),
+    el('p','Complete at least two qualifying activities each week unless DWD grants a waiver. Log actual activities, including submitted applications. Keep records for six months.'),
+    el('p','Check Uplink daily. Starting the week after applying, file weekly even while a decision is pending. Report earnings for the week worked.'),
+    weekly,link('DWD work search rules ↗',dwd+'individuals/work-search','btn lite'),
+    link('Official work search log PDF ↗','https://www.in.gov/dA/194d8c26e2/Work-Search-Activity-Log.pdf?language_id=1','btn lite'));
+}
+$('alert').before(btn('Indiana unemployment ↗',indianaClaim,'slim'));
+if(initialView==='unemployment')indianaClaim();
