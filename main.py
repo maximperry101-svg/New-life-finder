@@ -24,6 +24,130 @@ COMPANY = "https://autonomous-company-production-e8363eeb.up.railway.app/api/new
 # Independent public postings. The standard ranker handles deadlines and freshness.
 EXTRA_OPENINGS = json.loads(r'''[
   {
+    "id": "gxo-1455361100",
+    "title": "Material Handler – Day Shift",
+    "employer": "GXO Logistics",
+    "location": "Whitestown, IN",
+    "pay": null,
+    "terms": "Full time Tue–Fri 6 am–4:30 pm. Packing, scanning and inventory. Ask about base pay and first payday.",
+    "requirements": "Basic math, safety instructions and lifting 50 lb. One year of warehouse experience preferred.",
+    "url": "https://jobs.gxo.com/job/Whitestown-Material-Handler-Day-Shift-IN-46075-8808/1455361100",
+    "source": "https://jobs.gxo.com/job/Whitestown-Material-Handler-Day-Shift-IN-46075-8808/1455361100",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed",
+    "full_time": true
+  },
+  {
+    "id": "cintas-242104",
+    "title": "Warehouse Associate – Loader/Unloader",
+    "employer": "Cintas",
+    "location": "Indianapolis, IN",
+    "pay": null,
+    "terms": "Full time, second shift. Load clean uniforms, unload soiled items and move trucks on site. Ask about hourly pay.",
+    "requirements": "Valid license. Physical work, prolonged standing and exposure to hot or cold conditions.",
+    "url": "https://careers.cintas.com/job/Indianapolis-Warehouse-Associate-LoaderUnloader-2nd-Shift-IN-46235/1456445700",
+    "source": "https://careers.cintas.com/job/Indianapolis-Warehouse-Associate-LoaderUnloader-2nd-Shift-IN-46235/1456445700",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed",
+    "full_time": true
+  },
+  {
+    "id": "fedex-p25-93522",
+    "title": "Material Handler – Airport Warehouse",
+    "employer": "FedEx",
+    "location": "Indianapolis, IN",
+    "pay": [
+      18.41,
+      24.73
+    ],
+    "terms": "Approximately 20 hours per week. Evening or overnight shifts, additional premium varies by shift.",
+    "requirements": "Valid license and drug screen. Lift 50 lb. No previous experience required.",
+    "url": "https://careers.fedex.com/material-handler-warehouse-like/job/P25-93522-21",
+    "source": "https://careers.fedex.com/material-handler-warehouse-like/job/P25-93522-21",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "breck-514579",
+    "title": "Housekeeper",
+    "employer": "Breckenridge Ski Resort",
+    "location": "Breckenridge, CO",
+    "pay": [
+      20,
+      22.92
+    ],
+    "terms": "Year-round with full-time hours available. Separate from building maintenance.",
+    "requirements": "Lift and carry up to 50 lb.",
+    "url": "https://jobs.vailresortscareers.com/breckenridge/job/Breckenridge-Housekeeper-CO-80424/1387160100/",
+    "source": "https://jobs.vailresortscareers.com/breckenridge/job/Breckenridge-Housekeeper-CO-80424/1387160100/",
+    "checked": "2026-12-28",
+    "region": "RM",
+    "state": "listed",
+    "housing": "Employee housing advertised. Verify room availability, move-in costs, parking and first payday before travel.",
+    "full_time": true,
+    "permanent": true
+  },
+  {
+    "id": "fedex-p25-94135",
+    "title": "Handler – Warehouse",
+    "employer": "FedEx",
+    "location": "Indianapolis, IN",
+    "pay": [
+      17.7,
+      23.25
+    ],
+    "terms": "About 20 hours per week. Monday–Friday evening or overnight shifts, additional premium varies. Package sorting.",
+    "requirements": "Lift 50 lb without assistance. Safety-sensitive work.",
+    "url": "https://careers.fedex.com/handler-warehouse-like/job/P25-94135-34",
+    "source": "https://careers.fedex.com/handler-warehouse-like/job/P25-94135-34",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "keystone-517248",
+    "title": "Housekeeper",
+    "employer": "Keystone Resort",
+    "location": "Keystone, CO",
+    "pay": [
+      20,
+      20
+    ],
+    "terms": "Full-time year-round on site. Separate from the building crew role.",
+    "requirements": "Valid license, English and ability to carry 50 lb. Confirm GED acceptance.",
+    "url": "https://jobs.vailresortscareers.com/keystone/job/Keystone-Housekeeper-CO-80435/1427105200/",
+    "source": "https://jobs.vailresortscareers.com/keystone/job/Keystone-Housekeeper-CO-80435/1427105200/",
+    "checked": "2026-12-28",
+    "region": "RM",
+    "state": "listed",
+    "housing": "Employee housing advertised. Verify room availability, move-in costs, parking and first payday before travel.",
+    "full_time": true,
+    "permanent": true
+  },
+  {
+    "id": "vail-518808",
+    "title": "Housekeeper",
+    "employer": "Vail Mountain",
+    "location": "Vail, CO",
+    "pay": [
+      20,
+      23
+    ],
+    "terms": "Year-round with full-time hours available. Property maintenance background welcomed.",
+    "requirements": "License and English required. Confirm GED acceptance. Housekeeping experience preferred.",
+    "url": "https://jobs.vailresortscareers.com/vail/job/Vail-Housekeeper-CO-81657/1450255700/",
+    "source": "https://jobs.vailresortscareers.com/vail/job/Vail-Housekeeper-CO-81657/1450255700/",
+    "checked": "2026-12-28",
+    "region": "RM",
+    "state": "listed",
+    "housing": "Employee housing advertised. Verify room availability, move-in costs, parking and first payday before travel.",
+    "full_time": true,
+    "permanent": true
+  },
+  {
     "id": "marriott-jr96865",
     "title": "Maintenance Technician I",
     "employer": "Marriott’s StreamSide",
@@ -414,7 +538,8 @@ def opportunities():
     streams=[("scout",feed.get("jobs",[])),("scout",EXTRA_OPENINGS),*s["extras"].items(),("remote",s["remote"])]
     rows,rejected,duplicates=ranked(streams)
     added={r["id"]:i for i,r in enumerate(EXTRA_OPENINGS)}
-    jobs=[dict(j,addition=added.get(j.get("id"))) for j in rows]
+    added_dates={r["id"]:r["checked"] for r in EXTRA_OPENINGS}
+    jobs=[dict(j,addition=added.get(j.get("id")),added_on=added_dates.get(j.get("id"))) for j in rows]
     stale=age(feed.get("as_of"))>5*3600
     errors=s["errors"]+s["extra_errors"]
     for src in s["sources"]:
