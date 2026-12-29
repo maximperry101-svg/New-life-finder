@@ -46,10 +46,26 @@ function local(k,otherwise){try{return JSON.parse(localStorage.getItem(k))??othe
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{say('This browser blocked storage. Sign in to save.');return false}}
 const dollars=n=>Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}):'Unknown';
 const dateText=s=>s?new Date(s).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Indiana/Indianapolis'})+' ET':'Pending';
-const shortcuts={soon:'Start soon',free:'No rent',travel:'Travel crews',cash:'Fast local pay'};
+// Track discovery separately from an employer recheck. Never refresh the age on a repeat.
+function markRecentlyAdded(jobs){
+  const key='nl.discovery.v1', prev=local(key,null), now=Date.now(), day=86400000;
+  const known=new Map(Array.isArray(prev)?prev.filter(x=>Array.isArray(x)&&x.length===2&&Number.isFinite(x[1])&&now-x[1]<60*day):[]);
+  const baseline=!Array.isArray(prev);
+  for(const j of jobs){
+    if(j.remote||!j.url||j.state!=='listed'||j.recheck_required||j.group==='later')continue;
+    const id=j.id||j.key;
+    const first=known.get(id)??(Number.isInteger(j.addition)?Date.parse('2026-12-28T00:00:00-05:00'):baseline?now-8*day:now);
+    known.set(id,first);
+    j.newOnBoard=now-first<7*day;
+    j.discovered=first;
+  }
+  if(jobs.length)try{localStorage.setItem(key,JSON.stringify([...known].slice(-3000)))}catch{}
+}
+const shortcuts={fresh:'New to board',soon:'Start soon',free:'No rent',travel:'Travel crews',cash:'Fast local pay'};
 const groupNames={matches:'Best matches',...shortcuts,check:'Verify first',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'};
 const lodgingLabels={paid_hotel:'Paid hotel',reimbursed:'Reimbursed',allowance:'Allowance',unknown:'Confirm costs'};
 function inGroup(j,g){
+  if(g==='fresh')return j.newOnBoard===true;
   if((g==='soon'||g==='free'||g==='cash')&&j.recheck_required)return false;
   if(g==='soon')return j.soon&&j.housing_signal&&!j.remote&&j.group!=='later';
   if(g==='free')return j.housing_signal&&j.monthly_rent===0&&!j.lodging_mode;
@@ -98,6 +114,7 @@ async function load(){
     const r=await fetch('/api/opportunities',{cache:'no-store'});
     if(!r.ok)throw Error();
     report=await r.json();
+    markRecentlyAdded(report.jobs);
     const old=region.value;
     region.replaceChildren(new Option('All regions',''));
     for(const [k,v] of Object.entries(report.regions))region.add(new Option(k+' · '+v,k));
@@ -156,7 +173,8 @@ function render(){
       const b=btn(label+' · '+count(k),()=>{category.value=selected?'matches':k;render()});
       b.setAttribute('aria-pressed',String(selected));quick.append(b)
     }
-    if(shortcuts[category.value])$('title').textContent=({soon:'Near-term starts',free:'Jobs with no rent',travel:'Travel crews',cash:'Fast local pay'})[category.value];
+    if(shortcuts[category.value])$('title').textContent=({fresh:'New to board',soon:'Near-term starts',free:'Jobs with no rent',travel:'Travel crews',cash:'Fast local pay'})[category.value];
+    if(category.value==='fresh')shown.sort((a,b)=>b.discovered-a.discovered||((a.addition??1000)-(b.addition??1000))||b.score-a.score);
     if(category.value==='cash'){const speed=j=>j.pay_timing==='daily'?0:j.pay_timing==='weekly'?1:2;shown.sort((a,b)=>speed(a)-speed(b)||Number(!!b.soon)-Number(!!a.soon)||b.score-a.score)}
     if(category.value==='travel')shown.sort((a,b)=>Number(b.lodging_mode==='paid_hotel')-Number(a.lodging_mode==='paid_hotel')||b.score-a.score);
   }
@@ -178,6 +196,7 @@ function render(){
     shown.sort((a,b)=>String(remembered.get(b.key).date||'').localeCompare(String(remembered.get(a.key).date||'')))
   }
   $('summary').textContent=hidden?'Hidden jobs':saved?(owner?({forms:'Review before applying',mail:'Check Sent before sending',receipts:'Applications with receipts'}[savedView]||'Private tracker'):'Saved on this phone'):
+    category.value==='fresh'?'Added in the last 7 days · local and relocation':
     category.value==='soon'?'ASAP or within 14 days · confirm room':
     category.value==='free'?'Advertised zero rent · verify move-in':
     category.value==='travel'?'Check first night and gaps in work':
