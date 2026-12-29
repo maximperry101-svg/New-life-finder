@@ -21,6 +21,219 @@ import local_staffing
 
 BASE = Path(__file__).parent
 COMPANY = "https://autonomous-company-production-e8363eeb.up.railway.app/api/new-life"
+# Independent public postings. The standard ranker handles deadlines and freshness.
+EXTRA_OPENINGS = json.loads(r'''[
+  {
+    "id": "marriott-jr96865",
+    "title": "Maintenance Technician I",
+    "employer": "Marriott’s StreamSide",
+    "location": "Vail, CO",
+    "pay": [
+      27.8,
+      27.8
+    ],
+    "terms": "Painting, minor repairs and guest requests. Target application date January 16.",
+    "requirements": "Variable shifts, weekends and holidays. Lift 50 lb. Screening possible.",
+    "url": "https://mymvw.wd5.myworkdayjobs.com/mvw/job/Marriotts-StreamSide/Maintenance-Technician_JR96865",
+    "source": "https://www.coolworks.com/marriotts-streamside/help-wanted/84158-maintenance-technician-assistant-chief-engineer",
+    "checked": "2026-12-28",
+    "region": "RM",
+    "state": "listed",
+    "housing": "Private bedroom and bathroom in shared apartment advertised. Confirm cost and move-in date.",
+    "full_time": true,
+    "deadline": "2027-01-16"
+  },
+  {
+    "id": "beaver-519352",
+    "title": "Lead Building Maintenance",
+    "employer": "Beaver Creek Resort",
+    "location": "Beaver Creek, CO",
+    "pay": [
+      23,
+      30.61
+    ],
+    "terms": "Year-round. Coordinates repairs and staff. Full-time hours available.",
+    "requirements": "3–4 years of comparable construction or resort experience, driver’s license, Office skills and flexible shifts. Confirm GED acceptance.",
+    "url": "https://jobs.vailresortscareers.com/beaver/job/Beaver-Creek-Lead-Building-Maintenance-CO-81620/1460193400/",
+    "source": "https://jobs.vailresortscareers.com/beaver/job/Beaver-Creek-Lead-Building-Maintenance-CO-81620/1460193400/",
+    "checked": "2026-12-28",
+    "region": "RM",
+    "state": "listed",
+    "housing": "Staff housing advertised. Confirm rent, deposit, parking and availability before travel.",
+    "full_time": true,
+    "permanent": true
+  },
+  {
+    "id": "breck-516717",
+    "title": "Experienced Building Maintenance",
+    "employer": "Breckenridge Ski Resort",
+    "location": "Breckenridge, CO",
+    "pay": [
+      21.25,
+      26.57
+    ],
+    "terms": "Year-round. Work orders, facilities and guest repairs.",
+    "requirements": "Prior building maintenance and 3 years related work or training. License, building systems knowledge and willingness to obtain CPO. Confirm GED acceptance.",
+    "url": "https://jobs.vailresortscareers.com/breckenridge/job/Breckenridge-Expierenced-Building-Maintenance-CO-80424/1420572300/",
+    "source": "https://jobs.vailresortscareers.com/breckenridge/job/Breckenridge-Expierenced-Building-Maintenance-CO-80424/1420572300/",
+    "checked": "2026-12-28",
+    "region": "RM",
+    "state": "listed",
+    "housing": "Staff housing advertised. Confirm rent, deposit, parking and availability before travel.",
+    "full_time": true,
+    "permanent": true,
+    "specialty": true
+  },
+  {
+    "id": "connor-lead",
+    "title": "Lead Painter",
+    "employer": "Connor Painting",
+    "location": "Indianapolis, IN",
+    "pay": null,
+    "terms": "Commercial and industrial painting. Full time year-round. Ask for starting wage.",
+    "requirements": "Crew leadership, insurable driver, spraying and overtime.",
+    "url": "https://connorpainting.com/employment/lead-painter/",
+    "source": "https://connorpainting.com/employment/lead-painter/",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed",
+    "full_time": true,
+    "permanent": true
+  },
+  {
+    "id": "indiana-painting-team",
+    "title": "Painting Team Leader",
+    "employer": "Indiana Painting",
+    "location": "Indianapolis, IN",
+    "pay": null,
+    "terms": "Central Indiana job sites. Confirm travel radius and pay.",
+    "requirements": "Coordinate crews, materials and quality. Application asks for supervisor and reference.",
+    "url": "https://indianapainting.com/jobs/team-leader/",
+    "source": "https://indianapainting.com/jobs/team-leader/",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "express-14630431",
+    "title": "Production Machine Operator – 2nd Shift",
+    "employer": "Express Employment Professionals",
+    "location": "Noblesville, IN",
+    "pay": [
+      20,
+      24
+    ],
+    "terms": "2:30–10:30 pm. Contract to hire.",
+    "requirements": "GED or diploma, hands-on experience, overtime and lifting 40 lb.",
+    "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14630431",
+    "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14630431",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "express-14625656",
+    "title": "Production and Shipping Associate",
+    "employer": "Express Employment Professionals",
+    "location": "Westfield, IN",
+    "pay": [
+      20,
+      20
+    ],
+    "terms": "Weekdays 8 am–5 pm. Assembly, packaging and orders.",
+    "requirements": "Lift 50 lb, basic computer skills and ability to certify on forklift.",
+    "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14625656",
+    "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14625656",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "express-14630054",
+    "title": "Production Worker",
+    "employer": "Express Employment Professionals",
+    "location": "Noblesville, IN",
+    "pay": [
+      19,
+      19
+    ],
+    "terms": "Weekdays 7 am–3:30 pm. Battery line.",
+    "requirements": "Lift 50 lb and team lift to 120 lb.",
+    "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14630054",
+    "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14630054",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "express-14625715",
+    "title": "Aquarium Tank Assembler",
+    "employer": "Express Employment Professionals",
+    "location": "Noblesville, IN",
+    "pay": [
+      18,
+      18
+    ],
+    "terms": "Weekdays 6 am–2:30 pm. Aquarium assembly.",
+    "requirements": "Prior assembly or production experience. Frequent lifting of 35–50 lb.",
+    "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14625715",
+    "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14625715",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "express-14624279",
+    "title": "Glass Processing Machine Operator – Production",
+    "employer": "Express Employment Professionals",
+    "location": "Noblesville, IN",
+    "pay": [
+      18,
+      18
+    ],
+    "terms": "Weekdays 6 am–2:30 pm. Process aquarium glass.",
+    "requirements": "Basic math, data entry and standing work. Production experience preferred.",
+    "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14624279",
+    "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14624279",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "express-14627932",
+    "title": "Warehouse Associate",
+    "employer": "Express Employment Professionals",
+    "location": "Noblesville, IN",
+    "pay": [
+      19,
+      20
+    ],
+    "terms": "Day shift Monday–Friday. Temp to hire.",
+    "requirements": "Order picking experience and lifting 60 lb.",
+    "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14627932",
+    "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14627932",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  },
+  {
+    "id": "express-14623299",
+    "title": "Production Painter – Frame Priming",
+    "employer": "Express Employment Professionals",
+    "location": "Noblesville, IN",
+    "pay": [
+      18,
+      18
+    ],
+    "terms": "Weekdays 6 am–2:30 pm plus alternating Saturdays in peak season.",
+    "requirements": "Painting, priming or assembly experience. Lift 35 lb.",
+    "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14623299",
+    "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14623299",
+    "checked": "2026-12-28",
+    "region": "MW",
+    "state": "listed"
+  }
+]''')
 DIRECT = "https://raw.githubusercontent.com/maximperry101-svg/New-life-finder/regional-feed/openings.json"
 COOKIE = "__Host-newlife"
 ROUTES = {("POST","login"),("GET","workspace"),("GET","profile"),("PUT","profile"),
@@ -202,9 +415,10 @@ def opportunities():
     s={**state,"extras":dict(state["extras"])}
     feed=s["regional"] or {}
     coverage=[NAMES[k] for k in dict.fromkeys(feed.get("regions",[])) if k in NAMES]
-    streams=[("scout",feed.get("jobs",[])),*s["extras"].items(),("remote",s["remote"])]
+    streams=[("scout",feed.get("jobs",[])),("scout",EXTRA_OPENINGS),*s["extras"].items(),("remote",s["remote"])]
     rows,rejected,duplicates=ranked(streams)
-    jobs=[dict(j) for j in rows]
+    added={r["id"]:i for i,r in enumerate(EXTRA_OPENINGS)}
+    jobs=[dict(j,addition=added.get(j.get("id"))) for j in rows]
     stale=age(feed.get("as_of"))>5*3600
     errors=s["errors"]+s["extra_errors"]
     for src in s["sources"]:
