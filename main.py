@@ -44,22 +44,18 @@ EXTRA_OPENINGS = json.loads(r'''[
     "deadline": "2027-01-16"
   },
   {
-    "id": "beaver-519352",
-    "title": "Lead Building Maintenance",
-    "employer": "Beaver Creek Resort",
-    "location": "Beaver Creek, CO",
-    "pay": [
-      23,
-      30.61
-    ],
-    "terms": "Year-round. Coordinates repairs and staff. Full-time hours available.",
-    "requirements": "3–4 years of comparable construction or resort experience, driver’s license, Office skills and flexible shifts. Confirm GED acceptance.",
-    "url": "https://jobs.vailresortscareers.com/beaver/job/Beaver-Creek-Lead-Building-Maintenance-CO-81620/1460193400/",
-    "source": "https://jobs.vailresortscareers.com/beaver/job/Beaver-Creek-Lead-Building-Maintenance-CO-81620/1460193400/",
+    "id": "connor-skilled",
+    "title": "Skilled Commercial Painter",
+    "employer": "Connor Painting",
+    "location": "Indianapolis, IN",
+    "pay": null,
+    "terms": "Commercial and industrial painting. Full time year-round. Ask for starting wage.",
+    "requirements": "Commercial or industrial painting experience, valid license, transportation and peak overtime.",
+    "url": "https://connorpainting.com/employment/skilled-painter/",
+    "source": "https://connorpainting.com/employment/skilled-painter/",
     "checked": "2026-12-28",
-    "region": "RM",
+    "region": "MW",
     "state": "listed",
-    "housing": "Staff housing advertised. Confirm rent, deposit, parking and availability before travel.",
     "full_time": true,
     "permanent": true
   },
@@ -174,7 +170,7 @@ EXTRA_OPENINGS = json.loads(r'''[
       18,
       18
     ],
-    "terms": "Weekdays 6 am–2:30 pm. Aquarium assembly.",
+    "terms": "Weekdays 6 am–2:30 pm. Aquarium assembly. Contract to hire. Peak-season Saturdays.",
     "requirements": "Prior assembly or production experience. Frequent lifting of 35–50 lb.",
     "url": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14625715",
     "source": "https://www.expresspros.com/us-indiana-fishers/job-seekers/job-openings/job-detail?jobId=14625715",
