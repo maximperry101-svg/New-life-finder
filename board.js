@@ -54,14 +54,86 @@ function markRecentlyAdded(jobs){
   for(const j of jobs){
     if(j.remote||!j.url||j.state!=='listed'||j.recheck_required||j.group==='later')continue;
     const id=j.id||j.key;
-    const first=known.get(id)??(Number.isInteger(j.addition)?Date.parse((j.added_on||j.checked)+'T00:00:00-05:00'):baseline?now-8*day:now);
+    const first=known.get(id)??(Number.isInteger(j.addition)?Date.parse((j.added_on||j.checked)+'T00:00:00-05:00'):baseline?(Date.parse((j.checked||'')+'T00:00:00-05:00')||now-8*day):now);
     known.set(id,first);
-    j.newOnBoard=now-first<7*day;
+    j.newOnBoard=now-first<7*day&&now>=first;
     j.discovered=first;
   }
   if(jobs.length)try{localStorage.setItem(key,JSON.stringify([...known].slice(-3000)))}catch{}
 }
-const nextIds=new Set(["gxo-1455361100","cintas-242104","fedex-p25-93522","breck-514579","fedex-p25-94135","keystone-517248","vail-518808"]);
+// Public classified leads, kept distinct from verified employer feeds and private tracker data.
+const listings=[[28,"Maintenance & repair helper","Harvey Facility Services","Greenwood","$18–25/hr","greenwood-general-labor-helpers-for/mziEiZdVQP43xeMdcjzeNy","Full-time. Reply with construction experience and availability. License and transportation required."],
+[28,"Drywall finishing & framing","Robert D. Young Construction","Indianapolis","Ask for rate","indianapolis-carpenters-acoustic-clg/2JzcGgKZF6uc46SGoNWC4j","Immediate hourly work advertised. Complete the company form. Drug screen required.","","https://rdyci.com/employment/"],
+[21,"Residential handyman","Property owner","Indianapolis","$30/hr","indianapolis-experienced-handyman/kVropiEd9ms116bddn6NsR","8–20 hours/week on average. Painting, trim and drywall. Include photos, tools and availability."],
+[16,"Commercial handyman","Service contractor","North Indianapolis","$36–44+/hr","carmel-part-time-construction-guy/wSWvoKXbtyx34vrTWQrCum","Occasional subcontract work. Check mailed after completion. Answer all seven questions in order. Confirm expenses before buying materials."],
+[28,"Evening warehouse shifts","EmployGig","Lebanon","$19.25/hr","whitestown-1925-hr-evening-night/2gbavTDhUc5ef7d1e6marH","Weekly pay. No experience required. Look for Lebanon shifts on the staffing site.","","https://www.employgig.com"],
+[28,"Moving helper","Local moving crew","Fishers","Negotiable","fishers-movers-needed-asap/rstQNd1eW8wXaiB3NvWbye","Call if you have moving experience. State ID required. Agree on pay before starting.","3176001185"],
+[21,"Evening valet trash","Valet Living","Fishers","$18–20/hr","fishers-apartment-valet-trash-part-time/767PwiV5MTB8HsMepvJfof","Sun–Thu, 7–11 pm. Pickup or trailer, license and insurance required. Call Scott with questions.","3177608015","https://valet.wd1.myworkdayjobs.com/Career_Site/job/Indianapolis-IN/Part-Time-Doorstep-Trash-Collection-Specialist---Nights_R0029311"],
+[24,"Vacation rental repairs","Rental owner","West Indianapolis","Per job","indianapolis-reliable-on-call-handyman/aCUM262kThtxdYhJ4yKJ5S","Payment on completion advertised. Needs quick response near 46222, weekends, references and background check."],
+[18,"Morning barn helper","Horse farm","Noblesville","Ask for rate","noblesville-barn-help-needed/q95TDrd4AdYA2Livbd2CQK","Weekdays 8–noon. Lift 50 lb and handle horses. Ask for Ken. Send résumé or recommendations.","3173739589"],
+[1,"Experienced painter","DFX Painting","Avon / Indy","$25–30/hr","carmel-experienced-painters-only-start/s9qy4PmtBxgXT2AMQnYMkm","Business hours only. Include name, experience, start date, photos and references. 5+ years required.","3175071112"],
+[1,"Warehouse cleanout","Warehouse project","Westfield","$20/hr","westfield-warehouse-and-demolition-labor/oLz7jXxscy3Xjt6oXgjLqr","Daily cash advertised. Text first to confirm remaining days. Typical hours 9–4. Mention warehouse or carpentry experience.","3177142162"],
+[4,"Snow crew / lead","Premier Outdoor Management","Greenfield","$22–25/hr","greenfield-sidewalk-snow-crew-hr/fhBanLMz37AU8rREeFmmfg","Weekly pay. On call, including overnight. Use subject SNOW CREW. Include phone, area, preferred position and outdoor experience."],
+[5,"Vending restocker","Vending operator","Carmel / Fishers","$18/hr","carmel-18-hr-vending-restocker-needed/23xTcRtdCKDf5ZsLKHnf4W","Flexible 5–7 hours/week. Requires transportation and lifting over 35–40 lb."]];
+function addClassifieds(data,now=Date.now()){
+  const region='Midwest/Great Lakes', urls=new Set(data.jobs.flatMap(j=>[j.url,j.source_url]));
+  const extras=[];
+  for(const [day,title,company,city,pay,path,terms,contact,apply] of listings){
+    const source_url='https://www.craigslist.org/view/d/'+path,url=apply||source_url;
+    const posted='2026-12-'+String(day).padStart(2,'0'),age=(now-Date.parse(posted+'T00:00:00-05:00'))/86400000;
+    if(age>=30||now>=Date.parse('2027-01-05T00:00:00-05:00')||urls.has(url)||urls.has(source_url))continue;
+    const location=city+', IN',key=[title,company,location].join('|').toLowerCase();
+    extras.push({title,company,location,key,id:'cl-'+path.split('/').pop(),region,pay,source_url,url,terms,contact,posted,
+      source:'Craigslist',classified:true,group:'local',state:'listed',checked:'2026-12-29',addition:extras.length,added_on:'2026-12-29',older:age>=14});
+    urls.add(url)
+  }
+  data.jobs.unshift(...extras);
+  if(extras.length)data.regions[region]=(data.regions[region]||0)+extras.length
+}
+const outreachKey='nl.contacted.v1';
+let contacted=local(outreachKey,{});
+if(!contacted||typeof contacted!=='object'||Array.isArray(contacted))contacted={};
+function logContact(j,undo=false){
+  const next={...contacted};
+  if(undo)delete next[j.key];else next[j.key]={job:j,date:new Date().toISOString()};
+  if(put(outreachKey,next)){contacted=next;render();say(undo?'Contact removed from this browser.':'Moved to Saved on this phone. No message sent.')}
+}
+function replyTo(j){
+  const special=j.title==='Commercial handyman';
+  const [label,area]=input('Edit before copying',special?
+    '1. Commercial construction experience and specialties — \n2. Tools, PPE and vehicle — \n3. Phone and best time to call — \n4. First and preferred name — \n5. City — \n6. Availability and current work — \n7. Additional details — ':
+    'Hi, I’m interested in the '+j.title.toLowerCase()+' position in '+j.location+'. Is it still available?\n\nMy relevant experience — \nI can start — \nBest number to reach me — \n\nWhat is the earliest paid shift and when is the first payday?','textarea');
+  area.rows=special?11:8;
+  modal('Prepare a reply',el('p',j.terms),label,btn('Copy reply',()=>copy(area.value),'primary'),link('Open listing ↗',j.source_url,'btn'),el('small','Review details and add your name. Nothing is sent automatically.'))
+}
+function localCard(j,a,r){
+  a.append(box('line',el('strong',j.pay,'tag'),el('small','Craigslist · Dec '+Number(j.posted.slice(-2)))),
+    box('',el('h2',j.title),el('p',j.company+' · '+j.location,'employer')),el('p',j.terms));
+  if(j.older||j.archived)a.append(el('small','Older listing · confirm it’s open first','warn'));
+  if(contacted[j.key])a.append(el('small','Contacted · '+dateText(contacted[j.key].date)));
+  const actions=box('action',link(j.url===j.source_url?'Listing ↗':j.company==='EmployGig'?'Staffing site ↗':'Apply ↗',j.url,'btn primary'));
+  if(/^\d{10}$/.test(j.contact)){
+    a.append(el('small',j.contact.replace(/(\d{3})(\d{3})(\d+)/,'$1-$2-$3')));
+    const sms=['DFX Painting','Warehouse project','Horse farm'].includes(j.company);
+    const dial=el('a',sms?'Text':'Call','btn lite');dial.href=(sms?'sms:':'tel:')+'+1'+j.contact;actions.append(dial)
+  }
+  if(j.url!==j.source_url)actions.append(link('Ad ↗',j.source_url,'btn'));
+  else actions.append(btn('Reply help',()=>replyTo(j),'lite'));
+  a.append(actions);
+  return a
+}
+const finder=el('input');finder.type='search';finder.placeholder='Search all jobs · skill, town or employer';
+finder.setAttribute('aria-label','Search all jobs');$('shortcuts').before(finder);
+let searchTimer;
+finder.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,150)};
+function matchesText(j,terms){
+  const haystack=[j.title,j.company,j.location,j.terms,j.description,j.requirements,j.pay,j.source,j.housing].join(' ').toLowerCase();
+  return terms.every(t=>haystack.includes(t))
+}
+function browseMore(){
+  return detail('More live searches ↗',...Object.entries({lbg:'Paid gigs',trd:'Skilled trades',lab:'General labor'}).map(([cat,title])=>link(title+' · Indianapolis ↗','https://indianapolis.craigslist.org/search/'+cat+'?sort=date','btn lite')))
+}
+
 const clearKey='nl.handled.v1';
 let handled=new Set(local(clearKey,[])||[]);
 const handledKey=j=>j.id||j.key;
@@ -87,11 +159,13 @@ function manageList(rows,restore=false){
   save.disabled=true;
   modal(restore?'Restore jobs':'Clear handled jobs',el('p','Select jobs to '+(restore?'restore':'hide')+' on this phone. Your saved applications and receipts stay unchanged.','dim'),...options,save)
 }
-const shortcuts={next:'Next up',fresh:'New to board',soon:'Start soon',free:'No rent',travel:'Travel crews',cash:'Fast local pay'};
+const shortcuts={near:'Local gigs',trades:'Hands-on work',next:'Next up',fresh:'New to board',soon:'Start soon',free:'No rent',travel:'Travel crews',cash:'Fast local pay'};
 const groupNames={matches:'Best matches',...shortcuts,check:'Verify first',later:'Later starts',employer:'Employer feeds',remote:'Remote leads',local:'Local backup'};
 const lodgingLabels={paid_hotel:'Paid hotel',reimbursed:'Reimbursed',allowance:'Allowance',unknown:'Confirm costs'};
 function inGroup(j,g){
-  if(g==='next')return j.newOnBoard&&(nextIds.has(j.id)||j.discovered>Date.parse('2026-12-29T03:48:00Z'));
+  if(g==='near')return j.classified===true||j.group==='local'&&/craigslist\.org\//i.test(j.source_url||j.url);
+  if(g==='trades')return !j.remote&&/paint|maintenance|drywall|construction|handyman|carpenter|groundskeep|facilities|repair|renovation/i.test(j.title);
+  if(g==='next')return (!remembered.has(j.key)||remembered.get(j.key).status==='New')&&j.newOnBoard===true&&!j.older&&j.state==='listed'&&!j.recheck_required&&j.group!=='later'&&!j.remote;
   if(g==='fresh')return j.newOnBoard===true;
   if((g==='soon'||g==='free'||g==='cash')&&j.recheck_required)return false;
   if(g==='soon')return j.soon&&j.housing_signal&&!j.remote&&j.group!=='later';
@@ -100,7 +174,7 @@ function inGroup(j,g){
   if(g==='cash')return j.local_cash===true;
   return j.group===g
 }
-const initialView=new URLSearchParams(location.search).get('view');
+const initialView=new URLSearchParams(location.search).get('view')||'next';
 let report={jobs:[],regions:{},coverage:[],sources:[],errors:[]},owner=null,tab='search',hidden=false;
 let previous=local('newlife.jobs',[]);if(!Array.isArray(previous))previous=[];
 let phone=local('newlife.decisions',{}),byId=new Map(),live=new Map(),remembered=new Map();
@@ -118,7 +192,7 @@ if(Object.hasOwn(groupNames,initialView))category.add(new Option(groupNames[init
 function rememberView(){
   const url=new URL(location.href);
   const v=tab==='saved'?savedView:category.value;
-  if(!v||v==='matches')url.searchParams.delete('view');else url.searchParams.set('view',v);
+  if(!v||v==='next')url.searchParams.delete('view');else url.searchParams.set('view',v);
   if(url.href!==location.href)history.replaceState(null,'',url)
 }
 let retry;
@@ -140,7 +214,7 @@ async function load(){
   try{
     const r=await fetch('/api/opportunities',{cache:'no-store'});
     if(!r.ok)throw Error();
-    report=await r.json();
+    report=await r.json();addClassifieds(report);
     markRecentlyAdded(report.jobs);
     const old=region.value;
     region.replaceChildren(new Option('All regions',''));
@@ -165,6 +239,7 @@ function index(){
   }
   for(const r of Object.values(phone))if(r?.job)remembered.set(r.key,r);
   for(const r of owner?.saved||[])remembered.set(r.key,r);
+  for(const [key,c] of Object.entries(contacted))if(c?.job&&!remembered.has(key))remembered.set(key,{...c,key,status:'Contacted',device:true});
   for(const [key,r] of remembered)if(!byId.has(key))byId.set(key,{...r.job,key,archived:true})
 }
 function render(){
@@ -180,8 +255,8 @@ function render(){
   const rows=[...byId.values()].filter(j=>{
     const s=remembered.get(j.key)?.status;
     if(hidden)return s==='No'||handled.has(handledKey(j));
-    if(saved)return s&&!['New','No'].includes(s);
-    return !handled.has(handledKey(j))&&!j.archived&&!remembered.get(j.key)?.submitted&&s!=='No'&&!['Applied','Interview','Rejected','Offer'].includes(s)
+    if(saved)return (s!=='No'&&!!contacted[j.key])||s&&!['New','No'].includes(s);
+    return !contacted[j.key]&&!handled.has(handledKey(j))&&!j.archived&&!remembered.get(j.key)?.submitted&&s!=='No'&&!['Applied','Interview','Rejected','Offer'].includes(s)
   });
   const old=category.value;category.replaceChildren();
   const regionRows=rows.filter(j=>!region.value||j.region===region.value);
@@ -193,15 +268,19 @@ function render(){
   }
   category.hidden=region.hidden=saved||hidden;
   let shown=saved||hidden?rows:regionRows.filter(j=>inGroup(j,category.value));
-  const quick=$('shortcuts');quick.hidden=saved||hidden;quick.replaceChildren();
+  finder.hidden=saved||hidden;
+  const query=finder.hidden?'':finder.value.trim().toLowerCase();
+  if(query)shown=regionRows.filter(j=>matchesText(j,query.split(/\s+/)));
+  const quick=$('shortcuts');quick.hidden=saved||hidden||!!query;quick.replaceChildren();
   if(!saved&&!hidden){
     for(const [k,label] of Object.entries(shortcuts)){
       const selected=category.value===k;
       const b=btn(label+' · '+count(k),()=>{category.value=selected?'matches':k;render()});
       b.setAttribute('aria-pressed',String(selected));quick.append(b)
     }
-    if(shortcuts[category.value])$('title').textContent=({next:'Next applications',fresh:'New to board',soon:'Near-term starts',free:'Jobs with no rent',travel:'Travel crews',cash:'Fast local pay'})[category.value];
-    if(['next','fresh'].includes(category.value))shown.sort((a,b)=>b.discovered-a.discovered||((a.addition??1000)-(b.addition??1000))||b.score-a.score);
+    if(shortcuts[category.value])$('title').textContent=({near:'Indianapolis gigs',trades:'Hands-on work',next:'Next applications',fresh:'New to board',soon:'Near-term starts',free:'Jobs with no rent',travel:'Travel crews',cash:'Fast local pay'})[category.value];
+    if(query)$('title').textContent='Search results';
+    if(!query&&['next','fresh'].includes(category.value))shown.sort((a,b)=>b.discovered-a.discovered||((a.addition??1000)-(b.addition??1000))||b.score-a.score);
     if(category.value==='cash'){const speed=j=>j.pay_timing==='daily'?0:j.pay_timing==='weekly'?1:2;shown.sort((a,b)=>speed(a)-speed(b)||Number(!!b.soon)-Number(!!a.soon)||b.score-a.score)}
     if(category.value==='travel')shown.sort((a,b)=>Number(b.lodging_mode==='paid_hotel')-Number(a.lodging_mode==='paid_hotel')||b.score-a.score);
   }
@@ -209,6 +288,7 @@ function render(){
   const info=$('trackerInfo');info.hidden=!saved||hidden;info.replaceChildren();
   if(saved&&!hidden){
     const tracked=shown.map(j=>remembered.get(j.key));
+    if(Object.keys(contacted).length)info.append(el('small',Object.keys(contacted).length+' contacted on this phone'));
     if(!owner)info.append(btn('Sign in for your private tracker',()=>login(),'primary'));
     else{
       for(const [k,label] of Object.entries(savedViews)){
@@ -223,7 +303,10 @@ function render(){
     shown.sort((a,b)=>String(remembered.get(b.key).date||'').localeCompare(String(remembered.get(a.key).date||'')))
   }
   $('summary').textContent=hidden?'Hidden jobs':saved?(owner?({forms:'Review before applying',mail:'Check Sent before sending',receipts:'Applications with receipts'}[savedView]||'Private tracker'):'Saved on this phone'):
-    category.value==='next'?'Latest additions · check before reapplying':
+    query?shown.length+' results · all job groups':
+    category.value==='near'?shown.length+' local ads · verify pay before driving':
+    category.value==='trades'?shown.length+' matches · check location and dates':
+    category.value==='next'?'Recent leads · check before reapplying':
     category.value==='fresh'?'Added in the last 7 days · local and relocation':
     category.value==='soon'?'ASAP or within 14 days · confirm room':
     category.value==='free'?'Advertised zero rent · verify move-in':
@@ -231,6 +314,8 @@ function render(){
     category.value==='cash'?'Recent local jobs with quick start or advertised frequent pay · confirm first deposit':
     category.value==='remote'?'Source links · check US eligibility':category.value==='employer'?'Verify eligibility, rent and pay':category.value==='check'?'Verify the role, pay and housing':category.value==='later'?'Starts more than 30 days out':category.value==='local'?'Near Indianapolis':shown.length+' ranked · '+(shown.some(j=>j.monthly_rent===0)?'no-rent leads first':'housing unconfirmed');
   const list=$('listing');list.replaceChildren();
+  if(query){category.hidden=true;info.hidden=false;info.append(btn('Clear search',()=>{finder.value='';render()},'lite'))}
+  if(!saved&&!hidden&&['near','next','cash','local'].includes(category.value)&&!query){info.hidden=false;info.append(browseMore())}
   if(!saved&&shown.length){
     const selectable=hidden?shown.filter(j=>handled.has(handledKey(j))):shown;
     if(selectable.length){info.hidden=false;info.append(btn(hidden?'Restore several':'Clear handled jobs',()=>manageList(selectable,hidden),'lite'))}
@@ -240,8 +325,8 @@ function render(){
     const help=el('p',hidden?'No hidden jobs.':saved?(owner&&savedView!=='saved'?'No records in this view. Select All to see other saved jobs.':owner?'Tap Maybe or prepare a draft to keep a job here.':'Your private applications appear after sign-in.'):
       !report.updated?'Waiting for the first report. The board will retry automatically.':'No jobs match these filters.','dim');
     const empty=box('box',help);
-    if(!saved&&!hidden&&report.updated){
-      const next=Object.keys(groupNames).find(k=>k!==category.value&&count(k));
+    if(!query&&!saved&&!hidden&&report.updated){
+      const next=['trades','cash','near','matches',...Object.keys(groupNames)].find(k=>k!==category.value&&count(k));
       if(next)empty.append(btn('View '+groupNames[next].toLowerCase(),()=>{category.value=next;render()},'link'));
       if(region.value)empty.append(btn('Search all regions',()=>{region.value='';render()},'link'))
     }
@@ -257,6 +342,12 @@ function render(){
 }
 function card(j){
   const a=el('article'),r=remembered.get(j.key);
+  if(j.classified&&!hidden&&!r?.submitted){
+    localCard(j,a,r);
+    a.append(box('action',contacted[j.key]?btn('Undo contact',()=>logContact(j,true)):btn('Contacted',()=>logContact(j)),
+      btn(r?.status==='Maybe'?'Saved ✓':'Save',()=>decide(j,'Maybe')),btn('Hide',()=>{if(contacted[j.key])logContact(j,true);return decide(j,'No')})));
+    return a
+  }
   const bad=j.archived||j.group==='check'||j.group==='later'||j.group==='employer';
   const label=r?.submitted?r.status:r&&trackedView(r)==='mail'?'Gmail draft':r?.has_packet&&r.status==='Draft'?'Form draft':j.archived?'Saved earlier · recheck':r?.status&&r.status!=='New'?r.status:
     j.group==='remote'?j.source:j.group==='later'?j.start:j.group==='check'?'Verify first':j.tier||'Review';
@@ -300,6 +391,7 @@ function card(j){
   if(j.start||j.permanent||j.deadline)a.append(el('p',[j.permanent?'Year-round':'',j.start?'Start '+j.start:'',j.deadline?'Apply by '+j.deadline:''].filter(Boolean).join(' · '),'smaller'));
   if(j.archived)a.append(el('p','This job is outside the current feed. Confirm it is still open.','warn'));
   const more=[];
+  if(!hidden&&!r?.submitted)more.push(contacted[j.key]?btn('Undo contact · '+dateText(contacted[j.key].date),()=>logContact(j,true)):btn('Mark contacted on this phone',()=>logContact(j)));
   if(j.terms||j.description)more.push(el('p',j.terms||j.description));
   if(j.requirements)more.push(el('p',j.requirements));
   if(j.missing?.length)more.push(el('p','Confirm with employer — '+j.missing.join(', '),'warn'));
